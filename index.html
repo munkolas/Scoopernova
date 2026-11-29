@@ -1574,7 +1574,7 @@ async function initCaps() {
 
 
 /* ================= PWA-MODUS: SUPABASE (Konto wie FPV Cockpit) ================= */
-const VERSION = '1.11.0';
+const VERSION = '1.11.1';
 const PWA = !!window.SN_PWA;
 const AI = true; /* Scoopy läuft jetzt überall: in Claude über Claude, in der iPhone-App kostenlos über Gemini (Supabase-Funktion scoopy) */
 const CLAUDE_URL = 'https://claude.ai/artifact/8mz7qbXNxS4notwaJyptjo';
@@ -1684,7 +1684,7 @@ function openSettings() {
    <div class="card" style="padding:14px;margin-top:12px"><b>Daten von Hand übertragen</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Notlösung ohne Sync: Code kopieren, auf dem anderen Gerät einfügen. Es wird zusammengeführt – nichts wird überschrieben.</p>
     <div class="row"><button class="btn" data-act="exportcode" style="flex:1">Code kopieren</button><button class="btn" data-act="importshow" style="flex:1">Code einfügen</button></div>
     <div id="impbox" class="hide" style="margin-top:10px"><textarea class="field" id="impcode" rows="4" placeholder="Code hier einfügen"></textarea><button class="btn pri full" data-act="importdo" style="margin-top:8px">Zusammenführen</button></div></div>
-   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.11: Hands-free in der Batch-Produktion – „weiter“, „zurück“, „wie viel Erythrit?“, „was kommt in Becher 3?“, Scoopy antwortet per Sprache</li><li>v1.11: Gefriertruhe sortiert sich selbst – älteste links, neueste rechts, Lücken hinten</li><li>v1.11: Scoopy schneller – Antwort läuft live ein, weniger Grübeln</li><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
+   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.11.1: Spracheingabe bei Scoopy mit Punkt, Komma, Fragezeichen und Leerzeichen – auch „Punkt“, „Komma“, „neue Zeile“ diktierbar</li><li>v1.11: Hands-free in der Batch-Produktion – „weiter“, „zurück“, „wie viel Erythrit?“, „was kommt in Becher 3?“, Scoopy antwortet per Sprache</li><li>v1.11: Gefriertruhe sortiert sich selbst – älteste links, neueste rechts, Lücken hinten</li><li>v1.11: Scoopy schneller – Antwort läuft live ein, weniger Grübeln</li><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
   SHEET = 'settings';
   const f = $('#lgf'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const fd = new FormData(f); try { await AU.login(fd.get('e'), fd.get('p')); closeSheet(); toast('Angemeldet'); await SYNC.pull(); } catch (err) { $('#lgerr').textContent = err.message; } });
 }
@@ -2620,12 +2620,33 @@ let MKPEND = null, MKCAT = 'protein';
 const MIC = {on:false, rec:null, base:''};
 function micPaint() { const b = $('#mic'); if (b) b.classList.toggle('on', MIC.on); }
 function micStop() { MIC.on = false; try { MIC.rec && MIC.rec.stop(); } catch (e) {} try { CAP.dict && CAP.dict.stop().catch(() => {}); } catch (e) {} micPaint(); }
+/* Diktat aufbereiten: Pausen = Satzende, gesprochene Satzzeichen, Großschreibung, Leerzeichen zwischen den Stücken */
+const DICT_Q = /^(wie|was|warum|wieso|weshalb|wo|wohin|woher|wann|wer|wen|wem|welche[rsmn]?|kann|kannst|könnte|könntest|soll|sollte|sollen|muss|musst|darf|hast|hat|habe|ist|sind|bin|gibt|gäbe|geht|würde|würdest|macht|meinst|weißt|schmeckt|passt|reicht|brauche|brauch)\b/i;
+function dictSpoken(t) {
+  return t.replace(/\s*\b(neue zeile|neuer absatz|absatz)\b\s*/gi, '\n')
+    .replace(/\s*\bfragezeichen\b/gi, '?').replace(/\s*\bausrufezeichen\b/gi, '!').replace(/\s*\bdoppelpunkt\b/gi, ':')
+    .replace(/\s*\bkomma\b/gi, ',').replace(/\s*\b(punkt)\b(?!\s*(?:zwei|drei|vier|fünf|\d))/gi, '.')
+    .replace(/\s*\bbindestrich\b\s*/gi, '-');
+}
+function dictCap(t) { return t.replace(/(^|[.!?\n]\s*)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); }
+function dictText(base, fin, tmp) {
+  /* iOS liefert manche Stücke doppelt (das neue enthält das alte) – nur das längere behalten */
+  const segs = [];
+  for (let f of fin) { f = String(f || '').replace(/\s+/g, ' ').trim(); if (!f) continue; const prev = segs[segs.length - 1];
+    if (prev && f.toLowerCase().startsWith(prev.toLowerCase())) segs[segs.length - 1] = f; else if (!prev || !prev.toLowerCase().endsWith(f.toLowerCase())) segs.push(f); }
+  const done = segs.map(x => { x = dictSpoken(x).replace(/\s+([,.!?:])/g, '$1').replace(/([,.!?:])(?=\S)/g, '$1 ').trim(); if (!x) return ''; if (!/[.!?:,\n-]$/.test(x)) x += DICT_Q.test(x) ? '?' : '.'; return x; }).filter(Boolean);
+  let out = (base || '').replace(/\s*$/, '');
+  out = dictCap((out ? out + ' ' : '') + done.join(' ').replace(/ ?\n ?/g, '\n'));
+  const live = tmp.map(x => String(x || '').trim()).filter(Boolean).join(' ');
+  if (live) out = (out ? out + ' ' : '') + dictSpoken(live);
+  return out.replace(/[ \t]+/g, ' ').replace(/^\s+/, '');
+}
 function micStart() {
   if (CAP.dict) { CAP.dict.start().catch(err => { if (err && err.code === 'not_granted') toast('Mikrofon nicht erlaubt'); }); return; }
   if (!SR) { const t = $('#cin'); if (t) t.focus(); toast('Tipp aufs Mikro unten in deiner Tastatur – damit kannst du direkt reinsprechen.'); return; }
   const rec = new SR(); MIC.rec = rec; rec.lang = 'de-DE'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
   MIC.base = DRAFT ? DRAFT.replace(/\s*$/, ' ') : '';
-  rec.onresult = ev => { let fin = '', tmp = ''; for (let i = 0; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } DRAFT = (MIC.base + fin + tmp).replace(/\s+/g, ' ').replace(/^\s/, ''); const t = $('#cin'); if (t) { t.value = DRAFT; growTa(t); } chatBottom(true); };
+  rec.onresult = ev => { const fin = [], tmp = []; for (let i = 0; i < ev.results.length; i++) { const r = ev.results[i]; (r.isFinal ? fin : tmp).push(r[0].transcript); } DRAFT = dictText(MIC.base, fin, tmp); const t = $('#cin'); if (t) { t.value = DRAFT; growTa(t); } chatBottom(true); };
   rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Mikrofon/Spracherkennung nicht erlaubt – in den iPhone-Einstellungen freigeben oder das Tastatur-Mikro nutzen.'); else if (ev.error !== 'aborted' && ev.error !== 'no-speech') toast('Spracheingabe: ' + ev.error); };
   rec.onend = () => { MIC.on = false; MIC.rec = null; micPaint(); };
   try { rec.start(); MIC.on = true; micPaint(); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} } catch (e) { MIC.on = false; toast('Spracheingabe startet nicht – nutz das Mikro der Tastatur.'); }
