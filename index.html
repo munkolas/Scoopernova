@@ -586,6 +586,18 @@ body.kb .toast{bottom:calc(var(--kb,0px) + 90px)}
 .bt-big li.done{opacity:.4}.bt-big li.done .ck{background:#22C55E;border-color:#22C55E;color:#fff}.bt-big li.done .t{text-decoration:line-through}
 @media(orientation:portrait){.bt-one{grid-template-columns:1fr;grid-template-rows:auto 1fr}.bt-hero{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 14px}.bt-hero .pi{max-width:40px}}
 @media(prefers-reduced-motion:reduce){.bt-one,.bt-ing b.pop{animation:none}}
+/* v1.11: Hands-free */
+.bt-top .hfbtn{background:var(--fill);color:var(--ink)}
+.bt-top .hfbtn svg{width:22px;height:22px}
+.bt-top .hfbtn.on{background:var(--berry);color:#fff;animation:hfPulse 1.6s ease-in-out infinite}
+.bt-top .hfbtn.on.talk{animation:none;background:var(--berryd)}
+@keyframes hfPulse{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.45)}50%{box-shadow:0 0 0 8px rgba(236,72,153,0)}}
+.hf-pill{display:flex;align-items:center;gap:8px;flex:none;background:var(--berrybg);color:var(--berryd);border-radius:14px;padding:7px 12px;font-size:14px;font-weight:700;line-height:1.3;min-height:36px}
+.hf-pill i{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.75;white-space:nowrap}
+.hf-pill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hf-pill.hint span{font-weight:600}
+@media(prefers-reduced-motion:reduce){.bt-top .hfbtn.on{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1511,7 +1523,10 @@ function iname(l) { const p = pantry()[l.ing]; return l.name || (p ? p.n : l.ing
 
 /* ================= PERSIST + DB ================= */
 let DB = null, DBDOC = null, CHATDOC = null, saveT = null, chatT = null;
+/* Gefriertruhe: älteste links, neueste rechts, Lücken immer hinten (Rest-Becher behalten ihr erstes Einfrier-Datum) */
+function truheSort(arr, ok) { const live = (arr || []).filter(e => e && (!ok || ok(e))).sort((a, b) => ((a.born || a.at || 0) - (b.born || b.at || 0))); const n = Math.max(6, (arr || []).length); while (live.length < n) live.push(null); return live.slice(0, Math.max(6, live.filter(Boolean).length)); }
 function persist(keepTime) {
+  S.truhe = truheSort(S.truhe, e => { try { return !!getR(e.rid); } catch (x) { return true; } });
   if (!keepTime) S.updatedAt = Date.now();
   if (typeof BRIDGE !== 'undefined') BRIDGE.schedule();
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
@@ -1559,7 +1574,7 @@ async function initCaps() {
 
 
 /* ================= PWA-MODUS: SUPABASE (Konto wie FPV Cockpit) ================= */
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const PWA = !!window.SN_PWA;
 const AI = true; /* Scoopy läuft jetzt überall: in Claude über Claude, in der iPhone-App kostenlos über Gemini (Supabase-Funktion scoopy) */
 const CLAUDE_URL = 'https://claude.ai/artifact/8mz7qbXNxS4notwaJyptjo';
@@ -1596,6 +1611,16 @@ const SYNC = {
   },
 };
 /* Scoopy im PWA-Modus: Supabase Edge Function „scoopy“ → Gemini, Tool-Loop hier im Browser */
+/* Scoopy-Antwort live einlaufen lassen (Server-Sent Events der Funktion „scoopy“ ab v1.11) */
+async function sseRead(r, onPart) {
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', acc = '', out = null;
+  try { for (;;) { const {value, done} = await rd.read(); if (done) break; buf += dec.decode(value, {stream:true}); let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+      for (const line of ev.split('\n')) { if (!line.startsWith('data:')) continue; let o; try { o = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (o.d) { acc += o.d; onPart && onPart(acc); } else if (o.done) out = o.done; else if (o.error) out = {error:o.error}; } } } }
+  catch (e) { if (e && e.name === 'AbortError') throw e; }
+  return out || (acc ? {content:[{type:'text', text:acc}], stop_reason:'end_turn'} : {error:'Antwort ist abgerissen – bitte nochmal senden.'});
+}
 async function remoteChat(sys, hist, tl, image, onText, signal, hooks) {
   hooks = hooks || {};
   const t = await AU.token(); if (!t) throw {code:'login'};
@@ -1604,18 +1629,19 @@ async function remoteChat(sys, hist, tl, image, onText, signal, hooks) {
   let text = '', model = '', nudged = false; const used = [];
   for (let i = 0; i < 10; i++) {
     hooks.onThink && hooks.onThink();
-    const body = JSON.stringify({system:sys, messages:msgs, tools:tl.map(x => ({name:x.name, description:x.description, input_schema:x.inputSchema}))});
+    const body = JSON.stringify({system:sys, messages:msgs, stream:true, tools:tl.map(x => ({name:x.name, description:x.description, input_schema:x.inputSchema}))});
     let r = null, j = {};
     /* Robust: App kurz im Hintergrund, Funkloch oder Server-Schluckauf (502/503/504/546) → automatisch nochmal */
     for (let a = 0; a < 4; a++) {
       if (document.hidden) await new Promise(res => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); res(); } }; document.addEventListener('visibilitychange', f); });
       try { r = await fetch(SB.url + '/functions/v1/scoopy', {method:'POST', signal, headers:{apikey:SB.key, Authorization:'Bearer ' + (await AU.token()), 'Content-Type':'application/json'}, body}); }
       catch (e) { if (e && e.name === 'AbortError') throw e; r = null; if (a < 3) { hooks.onRetry && hooks.onRetry('Verbindung war kurz weg – macht weiter …'); await new Promise(res => setTimeout(res, 1200 * (a + 1))); continue; } throw {message:'Keine Verbindung zum Scoopy-Server'}; }
-      j = await r.json().catch(() => ({}));
+      j = (r.ok && /event-stream/.test(r.headers.get('content-type') || '')) ? await sseRead(r, part => onText({text:text + (text ? '\n\n' : '') + part})) : await r.json().catch(() => ({}));
       if ([502, 503, 504, 546].includes(r.status) && a < 2) { hooks.onRetry && hooks.onRetry('Server hat sich verschluckt (' + r.status + ') – neuer Versuch …'); await new Promise(res => setTimeout(res, 2000 * (a + 1))); continue; }
       break;
     }
     if (j.model) { model = j.model; hooks.onModel && hooks.onModel(model); }
+    if (r.ok && j.error && !j.content) throw {message:j.error};
     if (!r.ok) throw {message:r.status === 546 ? 'Der Scoopy-Server ist an sein Rechenlimit gestoßen (546). Gleich nochmal probieren – hilft das nicht, „Chat leeren“.' : (j.error && (j.error.message || j.error)) || ('Scoopy-Server ' + r.status), code:r.status === 404 ? 'nofn' : r.status === 403 ? 'forbidden' : r.status === 429 ? 'rate_limited' : ''};
     const content = j.content || []; msgs.push({role:'assistant', content});
     const tx = content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
@@ -1658,7 +1684,7 @@ function openSettings() {
    <div class="card" style="padding:14px;margin-top:12px"><b>Daten von Hand übertragen</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Notlösung ohne Sync: Code kopieren, auf dem anderen Gerät einfügen. Es wird zusammengeführt – nichts wird überschrieben.</p>
     <div class="row"><button class="btn" data-act="exportcode" style="flex:1">Code kopieren</button><button class="btn" data-act="importshow" style="flex:1">Code einfügen</button></div>
     <div id="impbox" class="hide" style="margin-top:10px"><textarea class="field" id="impcode" rows="4" placeholder="Code hier einfügen"></textarea><button class="btn pri full" data-act="importdo" style="margin-top:8px">Zusammenführen</button></div></div>
-   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
+   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.11: Hands-free in der Batch-Produktion – „weiter“, „zurück“, „wie viel Erythrit?“, „was kommt in Becher 3?“, Scoopy antwortet per Sprache</li><li>v1.11: Gefriertruhe sortiert sich selbst – älteste links, neueste rechts, Lücken hinten</li><li>v1.11: Scoopy schneller – Antwort läuft live ein, weniger Grübeln</li><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
   SHEET = 'settings';
   const f = $('#lgf'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const fd = new FormData(f); try { await AU.login(fd.get('e'), fd.get('p')); closeSheet(); toast('Angemeldet'); await SYNC.pull(); } catch (err) { $('#lgerr').textContent = err.message; } });
 }
@@ -1704,6 +1730,7 @@ function tkey(e) { return e.uid || (e.rid + '@' + e.at); }
 function migrate(st) {
   st.truhe = (st.truhe || []).map(e => e && Object.assign({}, e, {uid:tkey(e)}));
   while (st.truhe.length < 6) st.truhe.push(null);
+  st.truhe = truheSort(st.truhe);
   st.gone = st.gone || {}; st.deletedAt = st.deletedAt || {};
   for (const id of st.deleted || []) if (!st.deletedAt[id]) st.deletedAt[id] = 1;
   st.made = st.made || {}; st.pantry = st.pantry || {}; st.recipes = st.recipes || {};
@@ -1732,7 +1759,7 @@ function mergeStates(A, B) {
   const slots = Array(Math.max(6, live.length)).fill(null), rest = [];
   for (const e of live) { const k = tkey(e); let i = newer.truhe.findIndex(x => x && tkey(x) === k); if (i < 0) i = older.truhe.findIndex(x => x && tkey(x) === k); if (i >= 0 && !slots[i]) slots[i] = e; else rest.push(e); }
   for (const e of rest) slots[slots.indexOf(null)] = e;
-  o.truhe = slots;
+  o.truhe = truheSort(slots);
   // Scoopys Merkzettel: Vereinigung, Gestrichenes bleibt weg
   o.lessGone = Object.assign({}, a.lessGone || {}); for (const [k, t] of Object.entries(b.lessGone || {})) o.lessGone[k] = Math.max(o.lessGone[k] || 0, t);
   const LM = new Map(); for (const l of [...(a.lessons || []), ...(b.lessons || [])]) { const k = String(l.t || '').toLowerCase(); if (k && !(o.lessGone[k] >= (l.at || 0)) && (!LM.has(k) || (l.at || 0) > (LM.get(k).at || 0))) LM.set(k, l); }
@@ -2634,6 +2661,151 @@ function fillPlan(r) {
   return {splash, body, fill, mix, liq};
 }
 
+/* ================= HANDS-FREE (Batch) =================
+   Mikro oben rechts: hört dauerhaft zu, sagt jeden Schritt an. Befehle: weiter · zurück · nochmal · Becher 3 (fertig) · stopp.
+   Fragen: „wie viel Erythrit?“, „was kommt in Becher 3?“, „was kommt beim Schoko als Nächstes?“ – Rest beantwortet Scoopy. */
+const HF = {on:false, rec:null, state:'', heard:'', ans:'', t:null, guard:null, ask:null};
+const HF_NUM = {eins:1, ein:1, einen:1, eine:1, zwei:2, zwo:2, drei:3, vier:4, 'fünf':5, fuenf:5, sechs:6};
+const HF_UNIT = {g:'Gramm', ml:'Milliliter', TL:'Teelöffel', EL:'Esslöffel', Msp:'Messerspitze', Stk:'Stück', Prise:'Prise', Tropfen:'Tropfen', 'Fläschchen':'Fläschchen', 'Körnchen':'Körnchen'};
+const HF_FR = {'¼':'ein Viertel', '½':'einen halben', '¾':'drei Viertel', '⅛':'ein Achtel', '⅓':'ein Drittel', '⅔':'zwei Drittel'};
+function hfNum(n) { const s = fnum(n); const m = /^(\d*)([¼½¾⅛⅓⅔])$/.exec(s); if (!m) return s; if (!m[1]) return HF_FR[m[2]]; return m[2] === '½' ? (m[1] === '1' ? 'eineinhalb' : m[1] + 'einhalb') : String(Math.round(n * 100) / 100).replace('.', ','); }
+function hfAmt(a, max, unit) { const u = HF_UNIT[unit] || unit || ''; if (unit === 'Prise' && +a === 1 && !max) return 'eine Prise'; if (unit === 'Msp' && +a === 1 && !max) return 'eine Messerspitze'; return hfNum(a) + (max ? ' bis ' + hfNum(max) : '') + (u ? ' ' + u : ''); }
+const hfP = p => p ? hfAmt(p.amount, p.max, p.unit) + (p.extra ? ' plus ' + p.extra : '') : '';
+function hfJoin(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+function hfPill() {
+  const lab = HF.state === 'talk' ? 'spricht' : HF.state === 'think' ? 'Scoopy denkt' : HF.state === 'off' ? 'Mikro pausiert' : 'hört zu';
+  if (!HF.heard && !HF.ans) return `<div class="hf-pill hint"><i>${lab}</i><span>Sag z. B. „weiter“, „zurück“, „Becher 2 fertig“, „wie viel Erythrit?“ oder „was kommt in Becher 3?“</span></div>`;
+  return `<div class="hf-pill"><i>${lab}</i><span>${HF.heard ? '„' + esc(HF.heard) + '“' : ''}${HF.ans ? (HF.heard ? ' → ' : '') + esc(HF.ans) : ''}</span></div>`;
+}
+function hfPaint() { const el = $('#bt'); if (!el || !BT) return; const p = el.querySelector('.hf-pill'), b = el.querySelector('.hfbtn');
+  if (b) { b.classList.toggle('on', HF.on); b.classList.toggle('talk', HF.state === 'talk'); }
+  if (p) p.outerHTML = hfPill(); }
+function hfStart() {
+  if (!SR) { toast('Spracherkennung gibt’s hier nicht – auf dem iPhone in Safari bzw. als Home-Bildschirm-App unter iOS 17+', null, null, 4500); return; }
+  HF.on = true; HF.heard = ''; HF.ans = ''; HF.state = '';
+  try { const u = new SpeechSynthesisUtterance('Hands-free an.'); u.lang = 'de-DE'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  btRender();
+  const plan = btPlan(); if (plan) setTimeout(() => { if (HF.on && BT) hfSay(hfStepText(plan, Math.min(BT.i, plan.steps.length - 1))); }, 900); else hfListen();
+}
+function hfStop(say) {
+  if (!HF.on && !HF.rec) return;
+  HF.on = false; HF.state = ''; clearTimeout(HF.t); clearTimeout(HF.guard); try { HF.ask && HF.ask.abort(); } catch (e) {}
+  try { HF.rec && HF.rec.abort(); } catch (e) {} HF.rec = null;
+  try { speechSynthesis.cancel(); if (say) { const u = new SpeechSynthesisUtterance('Hands-free aus.'); u.lang = 'de-DE'; speechSynthesis.speak(u); } } catch (e) {}
+  if (BT) btRender();
+}
+function hfListen() {
+  if (!HF.on || HF.state === 'talk' || HF.rec) return;
+  let rec; try { rec = new SR(); } catch (e) { hfStop(); return; }
+  HF.rec = rec; rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onresult = ev => { const r = ev.results[ev.results.length - 1]; if (!r || !r.isFinal) return; const t = (r[0].transcript || '').trim(); if (t) hfHandle(t); };
+  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { hfStop(); toast('Mikrofon/Spracherkennung nicht erlaubt – in Einstellungen › Safari › Mikrofon freigeben.', null, null, 5000); } };
+  rec.onend = () => { if (HF.rec === rec) HF.rec = null; if (HF.on && HF.state !== 'talk') { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 300); } };
+  try { rec.start(); if (HF.state !== 'think') HF.state = ''; hfPaint(); } catch (e) { HF.rec = null; clearTimeout(HF.t); HF.t = setTimeout(hfListen, 800); }
+}
+function hfSay(text, keepAns) {
+  text = String(text || '').replace(/\s*\([^)]*\)/g, '').replace(/\s\d+([,.]\d+)?\s?%/g, '').replace(/\s+([.,])/g, '$1');
+  if (!text) return; if (!keepAns) HF.ans = '';
+  clearTimeout(HF.t); clearTimeout(HF.guard);
+  const rec = HF.rec; HF.rec = null; try { rec && rec.abort(); } catch (e) {}
+  HF.state = 'talk'; hfPaint();
+  const done = () => { clearTimeout(HF.guard); if (HF.state === 'talk') HF.state = ''; hfPaint(); if (HF.on) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 250); } };
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05;
+    const v = speechSynthesis.getVoices().filter(x => /^de/i.test(x.lang)); if (v.length) u.voice = v.find(x => /premium|enhanced|anna|petra|helena/i.test(x.name)) || v[0];
+    u.onend = done; u.onerror = done; speechSynthesis.speak(u); } catch (e) { done(); return; }
+  HF.guard = setTimeout(done, 2500 + text.length * 95);
+}
+function hfStepText(plan, k) {
+  const st = plan.steps[k], cups = plan.cups; if (!st) return '';
+  const B = ci => 'Becher ' + (ci + 1);
+  if (st.t === 'prep') return 'Erst vorbereiten. ' + cups.map((r, ci) => plan.prep[ci].length ? B(ci) + ': ' + plan.prep[ci].join('. ') : '').filter(Boolean).join('. ');
+  if (st.t === 'splash') { const g = {}; plan.splash.forEach((p, ci) => { if (p) (g[p.name] = g[p.name] || []).push(ci + 1); }); return 'Zuerst in jeden Becher einen Schluck Flüssigkeit. ' + Object.entries(g).map(([n, a]) => (a.length === cups.length ? 'Überall ' : (a.length > 1 ? 'Becher ' + hfJoin(a.map(String)) : 'Becher ' + a[0]) + ': ') + n).join('. ') + '.'; }
+  if (st.t === 'ing') { const e = st.e, ps = e.per.map((p, ci) => p ? ci : -1).filter(ci => ci >= 0), same = ps.every(ci => hfP(e.per[ci]) === hfP(e.per[ps[0]]));
+    if (same && ps.length > 1) return e.name + '. ' + (ps.length === cups.length ? 'In jeden Becher ' : 'In Becher ' + hfJoin(ps.map(ci => String(ci + 1))) + ' je ') + hfP(e.per[ps[0]]) + '.';
+    return e.name + '. ' + ps.map(ci => B(ci) + ': ' + hfP(e.per[ci])).join('. ') + '.'; }
+  if (st.t === 'cup') { const ci = st.ci, mine = plan.solo.filter(e => e.per[ci]); return B(ci) + ', ' + cups[ci].name + '. ' + hfJoin(mine.map(e => hfP(e.per[ci]) + ' ' + e.name)) + '.'; }
+  if (st.t === 'fill') { const g = {}; plan.fill.forEach((f, ci) => { if (f) { const n = f.items.map(x => x.name).join(' und '); (g[n] = g[n] || []).push(ci + 1); } }); return 'Jetzt bis zur Max-Linie auffüllen. ' + Object.entries(g).map(([n, a]) => (a.length === cups.length ? 'Alle' : 'Becher ' + hfJoin(a.map(String))) + ' mit ' + n).join('. ') + '.'; }
+  return 'Alles drin. Jeden Becher mindestens 30 Sekunden mixen, abschmecken und ohne Deckel einfrieren. Sag „einfrieren“, wenn sie in der Truhe sind.';
+}
+/* Was steht für einen Becher ab Schritt k noch an? */
+function hfCupTodo(plan, ci, k) {
+  const out = [];
+  for (let j = Math.max(0, k); j < plan.steps.length; j++) { const st = plan.steps[j], ck = (BT.ck || {})['s' + j + (st.e ? ':' + st.e.key : '')] || {};
+    if (st.t === 'splash' && plan.splash[ci] && !ck[ci]) out.push('einen Schluck ' + plan.splash[ci].name);
+    else if (st.t === 'ing' && st.e.per[ci] && !ck[ci]) out.push(hfP(st.e.per[ci]) + ' ' + st.e.name);
+    else if (st.t === 'cup' && st.ci === ci) plan.solo.filter(e => e.per[ci] && !ck[ci + ':' + e.key]).forEach(e => out.push(hfP(e.per[ci]) + ' ' + e.name));
+    else if (st.t === 'fill' && plan.fill[ci] && !ck[ci]) out.push('zum Schluss mit ' + plan.fill[ci].items.map(x => x.name).join(' und ') + ' bis zur Linie auffüllen'); }
+  return out;
+}
+const hfNorm = t => t.toLowerCase().replace(/[.,!?;:„“"']/g, ' ').replace(/ß/g, 'ss').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+const hfWords = n => hfNorm(n).split(' ').filter(w => w.length >= 4 && !/^(ungesüsst|ungesusst|neutral|natur|deluxe|gemahlen|stark|entölt|protein|better|barista)$/.test(w));
+function hfCup(plan, t) {
+  const m = /becher\s*(nummer\s*)?(\d|eins|ein|zwei|zwo|drei|vier|fünf|fuenf|sechs)\b/.exec(t);
+  if (m) { const n = /\d/.test(m[2]) ? +m[2] : HF_NUM[m[2]]; if (n >= 1 && n <= plan.cups.length) return n - 1; }
+  const toks = plan.cups.map(r => hfWords(r.name)); const hits = [];
+  toks.forEach((ws, ci) => { if (ws.some(w => toks.filter(o => o.includes(w)).length === 1 && (t.includes(w) || t.split(' ').some(x => x.length >= 5 && w.startsWith(x.slice(0, 5)))))) hits.push(ci); });
+  return hits.length === 1 ? hits[0] : -1;
+}
+function hfIng(plan, t) {
+  const said = t.split(' ').filter(w => w.length >= 4 && !/^(becher|viel|wieviel|gramm|kommt|muss|nochmal|noch|rein|hier|beim|beider|sorte|schoko|sorten|nächste|nächstes|welche|bitte|jetzt|warte)$/.test(w));
+  let best = null, sc = 0;
+  for (const r of plan.cups) for (const l of r.ings || []) { const nm = iname(l), ws = hfWords(nm).concat(hfNorm(nm).replace(/\s/g, '')); let s2 = 0;
+    for (const w of said) for (const x of ws) { if (x === w) s2 = Math.max(s2, 3); else if (x.includes(w) || w.includes(x)) s2 = Math.max(s2, 2); }
+    if (/jbkm|johannis/.test(t) && /johannis/i.test(nm)) s2 = 3;
+    if (s2 > sc) { sc = s2; best = nm; } }
+  return best;
+}
+function hfIngAnswer(plan, name, ci) {
+  const rows = plan.cups.map((r, c) => { if (ci >= 0 && c !== ci) return null; const ls = (r.ings || []).filter(l => iname(l) === name); if (!ls.length) return null;
+    return 'Becher ' + (c + 1) + (ci < 0 && plan.cups.length > 1 ? '' : ', ' + r.name) + ': ' + ls.map(l => hfAmt(l.amount, l.max, l.unit) + (btMix(l) ? ' als Mix-In' : '') + (l.fill ? ', zum Auffüllen' : '')).join(' plus '); }).filter(Boolean);
+  if (!rows.length) return name + ' kommt ' + (ci >= 0 ? 'nicht in Becher ' + (ci + 1) : 'in keinen Becher') + '.';
+  return name + '. ' + rows.join('. ') + '.';
+}
+function hfClick(sel) { const b = $('#bt ' + sel); if (b) { b.click(); return true; } return false; }
+function hfHandle(raw) {
+  if (!BT || BT.phase !== 'run') return; const plan = btPlan(); if (!plan) return;
+  const t = hfNorm(raw), k = Math.min(BT.i, plan.steps.length - 1), st = plan.steps[k];
+  HF.heard = raw; HF.ans = ''; hfPaint();
+  const isQ = /\b(wie ?viel|wieviel|was|welche?s?|wann|wo|warum|wieso|kommt|muss|soll|brauch|fehlt|steht)\b/.test(t);
+  const say = a => { HF.ans = a; hfSay(a, true); };
+  if (/\b(hands ?free|freihändig|mikro|zuhören)\b.*\b(aus|stopp?|beenden?)\b|^(stopp?|halt|ruhe|aus)$/.test(t)) { hfStop(true); return; }
+  if (/\b(was jetzt|wo sind wir|wie bitte|was war das)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
+  const ci = hfCup(plan, t);
+  if (!isQ) {
+    if (ci >= 0 && /\b(fertig|drin|erledigt|check|abgehakt|haken|ok|okay|passt|gemacht)\b|^becher \S+$/.test(t)) {
+      if (st.t === 'cup' && st.ci === ci) { plan.solo.filter(e => e.per[ci]).forEach(e => { const li = $(`#bt [data-bl="${ci}:${e.key}"]:not(.done)`); if (li) li.click(); }); return; }
+      if (hfClick(`[data-bc="${ci}"]:not(.done)`)) return; }
+    if (/\b(weiter|nächster|nächste|next|vor|fertig|erledigt|passt|alles drin|geschafft|okay weiter)\b/.test(t)) { if (!hfClick('[data-b=next]')) hfClick('[data-b=freeze]'); return; }
+    if (/\b(zurück|vorher|vorherige|vorherigen|back)\b/.test(t)) { hfClick('[data-b=prev]'); return; }
+    if (/\b(einfrieren|truhe|eingefroren)\b/.test(t) && st.t === 'finish') { hfClick('[data-b=freeze]'); return; }
+    if (/\b(nochmal|wiederhol\w*|wie bitte|was jetzt|wo sind wir|ansage)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
+  }
+  if (isQ || /\b(nochmal|gramm|menge)\b/.test(t)) {
+    const ing = /\b(wie ?viel|wieviel|menge|gramm|milliliter|teelöffel|nochmal)\b/.test(t) ? hfIng(plan, t) : null;
+    if (ing) { say(hfIngAnswer(plan, ing, ci)); return; }
+    if (/\b(nächste|nächstes|danach|als nächstes)\b/.test(t) && ci < 0) { say(k + 1 < plan.steps.length ? 'Als Nächstes: ' + hfStepText(plan, k + 1) : 'Das ist der letzte Schritt.'); return; }
+    if (ci >= 0 && /\b(kommt|rein|fehlt|noch|nächste|nächstes|brauch|steht|alles)\b/.test(t)) {
+      const r = plan.cups[ci];
+      if (/\b(alles|insgesamt|komplett|ganze)\b/.test(t)) { say('Becher ' + (ci + 1) + ', ' + r.name + ': ' + hfJoin((r.ings || []).map(l => hfAmt(l.amount, l.max, l.unit) + ' ' + iname(l))) + '.'); return; }
+      const todo = hfCupTodo(plan, ci, k); const next = /\b(nächste|nächstes|danach)\b/.test(t);
+      say(todo.length ? 'Becher ' + (ci + 1) + ', ' + r.name + (next ? '. Als Nächstes: ' + todo[0] + (todo[1] ? ', danach ' + todo[1] : '') : '. Kommt noch: ' + hfJoin(todo.slice(0, 6)) + (todo.length > 6 ? ' und noch ' + (todo.length - 6) + ' weitere' : '')) + '.' : 'Becher ' + (ci + 1) + ' ist komplett.'); return; }
+    if (isQ) { hfAsk(raw, plan, k); return; }
+  }
+  HF.ans = 'nicht verstanden'; hfPaint();
+}
+async function hfAsk(q, plan, k) {
+  if (!PWA || !AU.s) { HF.ans = ''; hfSay('Das kann ich nur beantworten, wenn du in Scoopernova angemeldet bist.'); return; }
+  const ctx = plan.cups.map((r, ci) => `Becher ${ci + 1}: ${r.name} – ${(r.ings || []).map(l => famt(l).trim() + ' ' + iname(l) + (btMix(l) ? ' (Mix-In)' : '')).join(', ')} – Programm: ${(r.flow || []).join(' → ')}`).join('\n');
+  const sys = `Du bist Scoopy und hilfst Nico gerade freihändig bei der Batch-Produktion mit dem Ninja Creami (er hat nasse Hände, du wirst VORGELESEN). Antworte auf Deutsch in höchstens zwei kurzen, gesprochenen Sätzen: keine Listen, kein Markdown, keine Emojis, Einheiten ausschreiben (Gramm, Teelöffel). Reihenfolge beim Befüllen: Schluck Flüssigkeit, dann die übrigen Zutaten, zum Schluss bis zur Max-Linie auffüllen.\nDie Becher:\n${ctx}\nAktueller Schritt: ${hfStepText(plan, k)}`;
+  HF.state = 'think'; hfPaint(); try { HF.ask && HF.ask.abort(); } catch (e) {} const ac = new AbortController(); HF.ask = ac;
+  try { const res = await remoteChat(sys, [{role:'user', content:q}], [], null, () => {}, ac.signal, {});
+    if (!HF.on || HF.ask !== ac) return; const a = noEmoji(res.text || '').replace(/[*_#>`]/g, '').trim() || 'Da kam nichts zurück.'; HF.state = ''; HF.ans = a; hfSay(a, true); }
+  catch (e) { if (e && e.name === 'AbortError') return; HF.state = ''; HF.ans = ''; hfSay('Scoopy ist gerade nicht erreichbar.'); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && HF.on) { try { HF.rec && HF.rec.abort(); } catch (e) {} HF.rec = null; } else if (HF.on) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 400); } });
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+
 /* ================= BATCH-PRODUKTION ================= */
 /* Mehrere Becher gleichzeitig: Becher nebeneinander, Zutat für Zutat durch alle Becher, am Ende in derselben Reihenfolge in die Truhe */
 const LSB = 'scoopernova.batch.v1';
@@ -2694,7 +2866,8 @@ function btPickHtml() {
   return (prev && !q ? `<button class="again" data-br="${esc(prev.id)}"><span class="mini">${img(prev, {plain:true})}</span><span><b>Nochmal ${esc(prev.name)}</b><small>wie Becher ${cur}</small></span></button>` : '') + (favs.length ? '<p class="bt-lab">Favoriten</p>' + favs.map(row).join('') : '') + (rest.length ? `<p class="bt-lab">${favs.length ? 'Alle anderen · nach Beliebtheit' : 'Nach Beliebtheit'}</p>` + rest.map(row).join('') : '') + (list.length ? '' : '<p class="muted">Keine Sorte gefunden.</p>');
 }
 function btShell(title, sub, prog, body, bar) {
-  return `<div class="bt-top"><button class="iconbtn" data-b="close" aria-label="Schließen">✕</button><h2>${title}</h2>${sub ? `<span class="muted">${sub}</span>` : ''}${BT.resumed && BT.phase !== 'count' ? '<button class="btn sm" data-b="restart">Neu starten</button>' : ''}</div>${prog != null ? `<div class="bt-prog"><i style="width:${Math.round(prog * 100)}%"></i></div>` : ''}<div class="bt-body">${body}</div>${bar ? `<div class="bt-bar">${bar}</div>` : ''}`;
+  const run = BT.phase === 'run';
+  return `<div class="bt-top"><button class="iconbtn" data-b="close" aria-label="Schließen">✕</button><h2>${title}</h2>${sub ? `<span class="muted">${sub}</span>` : ''}${BT.resumed && BT.phase !== 'count' ? '<button class="btn sm" data-b="restart">Neu starten</button>' : ''}${run ? `<button class="iconbtn hfbtn ${HF.on ? 'on' : ''} ${HF.state === 'talk' ? 'talk' : ''}" data-b="hf" aria-pressed="${HF.on}" aria-label="Hands-free ${HF.on ? 'aus' : 'an'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>` : ''}</div>${prog != null ? `<div class="bt-prog"><i style="width:${Math.round(prog * 100)}%"></i></div>` : ''}${run && HF.on ? hfPill() : ''}<div class="bt-body">${body}</div>${bar ? `<div class="bt-bar">${bar}</div>` : ''}`;
 }
 function btRender() {
   let el = $('#bt'); if (!BT) { if (el) el.remove(); return; }
@@ -2754,7 +2927,7 @@ function btRender() {
       label = `<small>Jeden Becher</small><b>≥30 Sek mixen · abschmecken</b><span>OHNE Deckel · 24 h einfrieren</span>`;
     }
     const last = st.t === 'finish';
-    if (BT._pk !== k) label = label.replace('<b>', '<b class="pop">');
+    if (BT._pk !== k) { label = label.replace('<b>', '<b class="pop">'); if (HF.on) { const pl = plan, kk = k; setTimeout(() => { if (HF.on && BT && BT.i === kk) hfSay(hfStepText(pl, kk)); }, 120); } }
     BT._pk = k;
     html = btShell(title, `Schritt ${k + 1}/${n}`, (k + 1) / n, body,
       `<div class="bt-ing">${label}</div><div class="bt-nav"><button class="btn" data-b="prev">‹</button>${last ? `<button class="btn pri" data-b="freeze">❄ Einfrieren</button>` : `<button class="btn pri" data-b="next">Weiter ›</button>`}</div>`);
@@ -2779,6 +2952,7 @@ function btOpen() {
   btWake(true); btRender();
 }
 function btClose(clear) {
+  hfStop(false);
   if (clear) { BT = null; btSave(); }
   else btSave();
   BT = null; const el = $('#bt'); if (el) el.remove(); const r = $('#btrot'); if (r) r.remove();
@@ -2799,6 +2973,7 @@ document.addEventListener('click', e => {
   if (d.b === 'close') { btClose(BT.phase === 'count'); return; }
   if (d.b === 'restart') { if (!freeSlots().length) { btClose(true); toast('Truhe ist voll (6/6)'); return; } BT = {phase:'count'}; btSave(); btRender(); return; }
   if (d.b === 'portrait') { BT.portraitOk = true; btRender(); return; }
+  if (d.b === 'hf') { HF.on ? hfStop(true) : hfStart(); return; }
   if (d.bn) { const n = +d.bn; BT = {phase:'assign', cups:Array(n).fill(null), cur:0, i:0, ck:{}}; btSave(); btRender(); return; }
   if (BT.phase === 'assign') {
     if (d.bc !== undefined) { BT.cur = +d.bc; btRender(); return; }
@@ -2878,7 +3053,7 @@ document.addEventListener('click', e => {
   else if (a === 'edcancel') { ED = null; location.hash = 'rezepte'; }
   else if (a === 'truhe') putTruhe(d.id);
   else if (a === 'eaten') { const t3 = S.truhe[+d.i], rid = t3 && t3.rid; if (t3) S.gone[tkey(t3)] = Date.now(); S.truhe[+d.i] = null; persist(); render(); if (rid && getR(rid)) openRate(rid); else closeSheet(); }
-  else if (a === 'partial') { const t2 = S.truhe[+d.i]; if (t2) { t2.fill = +d.f; t2.rest = true; t2.at = Date.now(); t2.mod = Date.now(); persist(); closeSheet(); render(); toast(`Rest (${FILLTXT[+d.f]}) wieder in der Truhe – vor dem Essen RE-SPIN`); } }
+  else if (a === 'partial') { const t2 = S.truhe[+d.i]; if (t2) { t2.fill = +d.f; t2.rest = true; t2.born = t2.born || t2.at; t2.at = Date.now(); t2.mod = Date.now(); persist(); closeSheet(); render(); toast(`Rest (${FILLTXT[+d.f]}) wieder in der Truhe – vor dem Essen RE-SPIN`); } }
   else if (a === 'unfreeze') { const t4 = S.truhe[+d.i]; if (t4) S.gone[tkey(t4)] = Date.now(); S.truhe[+d.i] = null; persist(); closeSheet(); render(); }
   else if (a === 'made') putTruhe(d.id);
   else if (a === 'fb') { const v = $('#fb').value.trim(); if (!v) return; const r = clone(getR(d.id)); r.notes.push(new Date().toLocaleDateString('de-DE') + ': ' + v); saveR(r, true); openDetail(d.id); if (!AI) { toast('Learning gemerkt ✓'); return; } toast('Learning gemerkt', 'Scoopy anpassen lassen', () => ask(`Feedback zu „${r.name}“ (id ${r.id}): ${v}. Pass das Rezept entsprechend an.`)); }
