@@ -596,6 +596,16 @@ body.kb .toast{bottom:calc(var(--kb,0px) + 90px)}
 .hf-pill i{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.75;white-space:nowrap}
 .hf-pill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hf-pill.hint span{font-weight:600}
+.hf-pill.talk{width:100%;text-align:left;color:var(--berryd);cursor:pointer}
+.hf-pill b{flex:none;background:var(--berry);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.hf-v{flex:none;font-size:12px;font-weight:800;padding:5px 9px;border-radius:9px;background:var(--card);color:var(--berryd)}
+.hf-voices{position:absolute;inset:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(env(safe-area-inset-right),16px) calc(env(safe-area-inset-bottom) + 10px) max(env(safe-area-inset-left),16px)}
+.hf-voices h3{font:800 20px var(--title);margin:0}
+.hf-voices p{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
+.hf-voices .vl{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;align-content:start}
+.hf-voices .vl button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--fill);text-align:left;font-weight:700;font-size:15px}
+.hf-voices .vl button.cur{background:var(--berry);color:#fff}
+.hf-voices .vl small{display:block;font-weight:600;font-size:12px;opacity:.75}
 @media(prefers-reduced-motion:reduce){.bt-top .hfbtn.on{animation:none}}
 
 </style>
@@ -1574,7 +1584,7 @@ async function initCaps() {
 
 
 /* ================= PWA-MODUS: SUPABASE (Konto wie FPV Cockpit) ================= */
-const VERSION = '1.11.1';
+const VERSION = '1.12.0';
 const PWA = !!window.SN_PWA;
 const AI = true; /* Scoopy läuft jetzt überall: in Claude über Claude, in der iPhone-App kostenlos über Gemini (Supabase-Funktion scoopy) */
 const CLAUDE_URL = 'https://claude.ai/artifact/8mz7qbXNxS4notwaJyptjo';
@@ -1684,7 +1694,7 @@ function openSettings() {
    <div class="card" style="padding:14px;margin-top:12px"><b>Daten von Hand übertragen</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Notlösung ohne Sync: Code kopieren, auf dem anderen Gerät einfügen. Es wird zusammengeführt – nichts wird überschrieben.</p>
     <div class="row"><button class="btn" data-act="exportcode" style="flex:1">Code kopieren</button><button class="btn" data-act="importshow" style="flex:1">Code einfügen</button></div>
     <div id="impbox" class="hide" style="margin-top:10px"><textarea class="field" id="impcode" rows="4" placeholder="Code hier einfügen"></textarea><button class="btn pri full" data-act="importdo" style="margin-top:8px">Zusammenführen</button></div></div>
-   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.11.1: Spracheingabe bei Scoopy mit Punkt, Komma, Fragezeichen und Leerzeichen – auch „Punkt“, „Komma“, „neue Zeile“ diktierbar</li><li>v1.11: Hands-free in der Batch-Produktion – „weiter“, „zurück“, „wie viel Erythrit?“, „was kommt in Becher 3?“, Scoopy antwortet per Sprache</li><li>v1.11: Gefriertruhe sortiert sich selbst – älteste links, neueste rechts, Lücken hinten</li><li>v1.11: Scoopy schneller – Antwort läuft live ein, weniger Grübeln</li><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
+   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.12: Hands-free – „Stopp“ oder Antippen beendet das Vorlesen sofort (Batch läuft weiter)</li><li>v1.12: „Becher 2 und 3 fertig“, „hab ich“, „alle drin“ – mehrere Becher auf einmal abhaken</li><li>v1.12: Stimme wählbar, beste deutsche Stimme automatisch; „weiter/zurück“ nur noch bei kurzen Befehlen</li><li>v1.11.1: Spracheingabe bei Scoopy mit Punkt, Komma, Fragezeichen und Leerzeichen – auch „Punkt“, „Komma“, „neue Zeile“ diktierbar</li><li>v1.11: Hands-free in der Batch-Produktion – „weiter“, „zurück“, „wie viel Erythrit?“, „was kommt in Becher 3?“, Scoopy antwortet per Sprache</li><li>v1.11: Gefriertruhe sortiert sich selbst – älteste links, neueste rechts, Lücken hinten</li><li>v1.11: Scoopy schneller – Antwort läuft live ein, weniger Grübeln</li><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
   SHEET = 'settings';
   const f = $('#lgf'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const fd = new FormData(f); try { await AU.login(fd.get('e'), fd.get('p')); closeSheet(); toast('Angemeldet'); await SYNC.pull(); } catch (err) { $('#lgerr').textContent = err.message; } });
 }
@@ -2695,8 +2705,10 @@ const hfP = p => p ? hfAmt(p.amount, p.max, p.unit) + (p.extra ? ' plus ' + p.ex
 function hfJoin(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
 function hfPill() {
   const lab = HF.state === 'talk' ? 'spricht' : HF.state === 'think' ? 'Scoopy denkt' : HF.state === 'off' ? 'Mikro pausiert' : 'hört zu';
-  if (!HF.heard && !HF.ans) return `<div class="hf-pill hint"><i>${lab}</i><span>Sag z. B. „weiter“, „zurück“, „Becher 2 fertig“, „wie viel Erythrit?“ oder „was kommt in Becher 3?“</span></div>`;
-  return `<div class="hf-pill"><i>${lab}</i><span>${HF.heard ? '„' + esc(HF.heard) + '“' : ''}${HF.ans ? (HF.heard ? ' → ' : '') + esc(HF.ans) : ''}</span></div>`;
+  const vb = `<button class="hf-v" data-b="voice" aria-label="Stimme wählen">Stimme</button>`;
+  if (HF.state === 'talk') return `<button class="hf-pill talk" data-b="hush"><i>${lab}</i><span>${HF.ans ? esc(HF.ans) : 'Tippen oder „Stopp“ sagen = sofort Ruhe'}</span><b>✋ Ruhe</b></button>`;
+  if (!HF.heard && !HF.ans) return `<div class="hf-pill hint"><i>${lab}</i><span>Sag z. B. „weiter“, „zurück“, „Becher 2 und 3 fertig“, „wie viel Erythrit?“ oder „was kommt in Becher 3?“ · „Stopp“ beendet das Vorlesen</span>${vb}</div>`;
+  return `<div class="hf-pill"><i>${lab}</i><span>${HF.heard ? '„' + esc(HF.heard) + '“' : ''}${HF.ans ? (HF.heard ? ' → ' : '') + esc(HF.ans) : ''}</span>${vb}</div>`;
 }
 function hfPaint() { const el = $('#bt'); if (!el || !BT) return; const p = el.querySelector('.hf-pill'), b = el.querySelector('.hfbtn');
   if (b) { b.classList.toggle('on', HF.on); b.classList.toggle('talk', HF.state === 'talk'); }
@@ -2716,26 +2728,45 @@ function hfStop(say) {
   try { speechSynthesis.cancel(); if (say) { const u = new SpeechSynthesisUtterance('Hands-free aus.'); u.lang = 'de-DE'; speechSynthesis.speak(u); } } catch (e) {}
   if (BT) btRender();
 }
+/* Beste deutsche Stimme: gewählte > Premium > Erweitert > Siri > Standard; Spaß-Stimmen raus */
+const HF_FUN = /eddy|flo\b|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley|albert|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bahh|hysterical|junior|ralph|fred|kathy|deranged/i;
+function hfVoices() { try { return speechSynthesis.getVoices().filter(x => /^de/i.test(x.lang) && !HF_FUN.test(x.name)); } catch (e) { return []; } }
+function hfVScore(x) { return (/premium/i.test(x.name) ? 100 : 0) + (/enhanced|erweitert|verbessert/i.test(x.name) ? 60 : 0) + (/siri/i.test(x.name) ? 50 : 0) + (/anna|helena|petra|martin|markus|yannick|viktor|marlene|vicki|katja|conrad/i.test(x.name) ? 10 : 0) + (/de-de/i.test(x.lang) ? 3 : 0); }
+function hfVoice() { const v = hfVoices(); if (!v.length) return null; const pref = (S.prefs || {}).voice; if (pref) { const f = v.find(x => x.voiceURI === pref || x.name === pref); if (f) return f; } return v.slice().sort((a, b) => hfVScore(b) - hfVScore(a))[0]; }
 function hfListen() {
-  if (!HF.on || HF.state === 'talk' || HF.rec) return;
+  if (!HF.on || HF.rec) return;
   let rec; try { rec = new SR(); } catch (e) { hfStop(); return; }
-  HF.rec = rec; rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.onresult = ev => { const r = ev.results[ev.results.length - 1]; if (!r || !r.isFinal) return; const t = (r[0].transcript || '').trim(); if (t) hfHandle(t); };
+  HF.rec = rec; rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = ev => { const r = ev.results[ev.results.length - 1]; if (!r) return; const raw = (r[0].transcript || '').trim(); if (!raw) return; const n = hfNorm(raw);
+    /* Während Scoopy spricht: nur „Stopp/Halt/Ruhe/weiter“ zählt – sofort, auch schon im Zwischenergebnis */
+    if (HF.state === 'talk') { if (HF_HUSH.test(n) && n.split(' ').length <= 4 && !hfEcho(n)) { hfHush(); HF.heard = raw; hfPaint(); if (/\b(weiter|überspring\w*|skip|nächste[rs]?)\b/.test(n)) hfClick('[data-b=next]'); HF.skip = Date.now() + 2500; try { rec.abort(); } catch (e) {} } return; }
+    if (!r.isFinal || hfEcho(n)) return; if (HF.skip && Date.now() < HF.skip && HF_HUSH.test(n) && n.split(' ').length <= 4) { HF.skip = 0; return; } hfHandle(raw); };
   rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { hfStop(); toast('Mikrofon/Spracherkennung nicht erlaubt – in Einstellungen › Safari › Mikrofon freigeben.', null, null, 5000); } };
-  rec.onend = () => { if (HF.rec === rec) HF.rec = null; if (HF.on && HF.state !== 'talk') { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 300); } };
-  try { rec.start(); if (HF.state !== 'think') HF.state = ''; hfPaint(); } catch (e) { HF.rec = null; clearTimeout(HF.t); HF.t = setTimeout(hfListen, 800); }
+  rec.onend = () => { if (HF.rec === rec) HF.rec = null; if (HF.on) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 250); } };
+  try { rec.start(); if (HF.state !== 'think' && HF.state !== 'talk') HF.state = ''; hfPaint(); } catch (e) { HF.rec = null; clearTimeout(HF.t); HF.t = setTimeout(hfListen, 800); }
 }
+const HF_HUSH = /\b(stopp?|halt|ruhe|still|genug|psst+|schon gut|passt schon|überspring\w*|skip|weiter|nächste[rs]?|danke|aufhören|hör auf)\b/;
+/* Hört das Mikro gerade Scoopy selbst? (Text steckt im Gesagten) */
+function hfEcho(n) { return !!HF.said && Date.now() < (HF.saidUntil || 0) && n.length > 2 && hfNorm(HF.said).includes(n); }
+function hfHush() { clearTimeout(HF.guard); try { speechSynthesis.cancel(); } catch (e) {} if (HF.state === 'talk') HF.state = ''; HF.saidUntil = Date.now() + 1500; try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} hfPaint(); if (HF.on && !HF.rec) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 200); } }
 function hfSay(text, keepAns) {
   text = String(text || '').replace(/\s*\([^)]*\)/g, '').replace(/\s\d+([,.]\d+)?\s?%/g, '').replace(/\s+([.,])/g, '$1');
   if (!text) return; if (!keepAns) HF.ans = '';
-  clearTimeout(HF.t); clearTimeout(HF.guard);
-  const rec = HF.rec; HF.rec = null; try { rec && rec.abort(); } catch (e) {}
-  HF.state = 'talk'; hfPaint();
-  const done = () => { clearTimeout(HF.guard); if (HF.state === 'talk') HF.state = ''; hfPaint(); if (HF.on) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 250); } };
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05;
-    const v = speechSynthesis.getVoices().filter(x => /^de/i.test(x.lang)); if (v.length) u.voice = v.find(x => /premium|enhanced|anna|petra|helena/i.test(x.name)) || v[0];
+  clearTimeout(HF.guard);
+  HF.state = 'talk'; HF.said = text; HF.saidUntil = Infinity; hfPaint();
+  let fin = false; const done = () => { if (fin) return; fin = true; clearTimeout(HF.guard); if (HF.said === text) HF.saidUntil = Date.now() + 1500; if (HF.state === 'talk') HF.state = ''; hfPaint(); if (HF.on && !HF.rec) { clearTimeout(HF.t); HF.t = setTimeout(hfListen, 250); } };
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1; u.pitch = 1;
+    const v = hfVoice(); if (v) u.voice = v;
     u.onend = done; u.onerror = done; speechSynthesis.speak(u); } catch (e) { done(); return; }
   HF.guard = setTimeout(done, 2500 + text.length * 95);
+  if (HF.on && !HF.rec) setTimeout(hfListen, 300);
+}
+function hfVoicePick() {
+  const el = $('#bt'); if (!el) return; let box = $('#hfv'); if (!box) { box = document.createElement('div'); box.id = 'hfv'; box.className = 'hf-voices'; el.appendChild(box); }
+  const v = hfVoices(), cur = hfVoice();
+  box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h3>Stimme für Hands-free</h3><button class="btn pri" data-b="vclose">Fertig</button></div>
+    <p>Antippen = Probehören. Schönere Stimmen: iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch › z. B. „Anna (Premium)“ laden – danach taucht sie hier auf.</p>
+    <div class="vl">${v.length ? v.slice().sort((a, b) => hfVScore(b) - hfVScore(a)).map(x => `<button data-bv="${esc(x.voiceURI || x.name)}" class="${cur && (x.voiceURI === cur.voiceURI) ? 'cur' : ''}"><span>${esc(x.name)}<small>${esc(x.lang)}${/premium/i.test(x.name) ? ' · Premium' : /enhanced|erweitert|verbessert/i.test(x.name) ? ' · Erweitert' : ''}</small></span></button>`).join('') : '<p>Keine deutschen Stimmen gefunden.</p>'}</div>`;
 }
 function hfStepText(plan, k) {
   const st = plan.steps[k], cups = plan.cups; if (!st) return '';
@@ -2761,12 +2792,28 @@ function hfCupTodo(plan, ci, k) {
 }
 const hfNorm = t => t.toLowerCase().replace(/[.,!?;:„“"']/g, ' ').replace(/ß/g, 'ss').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 const hfWords = n => hfNorm(n).split(' ').filter(w => w.length >= 4 && !/^(ungesüsst|ungesusst|neutral|natur|deluxe|gemahlen|stark|entölt|protein|better|barista)$/.test(w));
-function hfCup(plan, t) {
-  const m = /becher\s*(nummer\s*)?(\d|eins|ein|zwei|zwo|drei|vier|fünf|fuenf|sechs)\b/.exec(t);
-  if (m) { const n = /\d/.test(m[2]) ? +m[2] : HF_NUM[m[2]]; if (n >= 1 && n <= plan.cups.length) return n - 1; }
-  const toks = plan.cups.map(r => hfWords(r.name)); const hits = [];
-  toks.forEach((ws, ci) => { if (ws.some(w => toks.filter(o => o.includes(w)).length === 1 && (t.includes(w) || t.split(' ').some(x => x.length >= 5 && w.startsWith(x.slice(0, 5)))))) hits.push(ci); });
-  return hits.length === 1 ? hits[0] : -1;
+const HF_NW = '\\d|eins|ein|zwei|zwo|drei|vier|fünf|fuenf|sechs';
+/* „welcher 3“, „Bächer“, „Becker“ … → becher */
+function hfFix(t) { return t.replace(new RegExp('\\b(welcher|welche|wecher|bächer|baecher|becker|blecher|fächer|faecher|pecher|recher|becha|becherl|bescher|bechern)\\s+(?=(' + HF_NW + ')\\b)', 'g'), 'becher ').replace(/\b(\d)\s*(?:und|,)\s*(\d)\b/g, '$1 und $2'); }
+const hfN = w => /\d/.test(w) ? +w : HF_NUM[w];
+function hfCups(plan, t) {
+  const out = new Set(), n = plan.cups.length, re = new RegExp('becher\\s*(?:nummer\\s*)?((?:(?:' + HF_NW + ')\\b(?:\\s*(?:und|plus|sowie|auch)\\s*|\\s+)?)+)', 'g'); let m;
+  while ((m = re.exec(t))) for (const w of m[1].match(new RegExp('\\b(' + HF_NW + ')\\b', 'g')) || []) { const k = hfN(w); if (k >= 1 && k <= n) out.add(k - 1); }
+  if (!out.size) { const toks = plan.cups.map(r => hfWords(r.name));
+    toks.forEach((ws, ci) => { if (ws.some(w => toks.filter(o => o.includes(w)).length === 1 && (t.includes(w) || t.split(' ').some(x => x.length >= 5 && w.startsWith(x.slice(0, 5)))))) out.add(ci); }); }
+  return [...out].sort((a, b) => a - b);
+}
+function hfCup(plan, t) { const c = hfCups(plan, t); return c.length === 1 ? c[0] : -1; }
+/* Becher abhaken (nie wieder abwählen) – wie Antippen, danach automatisch weiter */
+function hfCheck(plan, k, cis) {
+  const st = plan.steps[k], ckey = 's' + k + (st.e ? ':' + st.e.key : ''); BT.ck[ckey] = BT.ck[ckey] || {}; const c = BT.ck[ckey]; let any = false, need;
+  if (st.t === 'cup') { if (!cis.includes(st.ci)) return false; plan.solo.filter(e => e.per[st.ci]).forEach(e => { c[st.ci + ':' + e.key] = true; }); any = true; need = () => true; }
+  else if (st.t === 'ing' || st.t === 'splash' || st.t === 'fill') { const arr = st.t === 'splash' ? plan.splash : st.t === 'fill' ? plan.fill : st.e.per; cis.forEach(ci => { if (arr[ci]) { c[ci] = true; any = true; } }); need = () => arr.every((p, i) => !p || c[i]); }
+  else return false;
+  if (!any) return false;
+  btSave(); btRender(); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  if (need()) setTimeout(() => { if (BT && BT.i === k) { BT.i++; btSave(); btRender(); } }, 450);
+  return true;
 }
 function hfIng(plan, t) {
   const said = t.split(' ').filter(w => w.length >= 4 && !/^(becher|viel|wieviel|gramm|kommt|muss|nochmal|noch|rein|hier|beim|beider|sorte|schoko|sorten|nächste|nächstes|welche|bitte|jetzt|warte)$/.test(w));
@@ -2786,21 +2833,24 @@ function hfIngAnswer(plan, name, ci) {
 function hfClick(sel) { const b = $('#bt ' + sel); if (b) { b.click(); return true; } return false; }
 function hfHandle(raw) {
   if (!BT || BT.phase !== 'run') return; const plan = btPlan(); if (!plan) return;
-  const t = hfNorm(raw), k = Math.min(BT.i, plan.steps.length - 1), st = plan.steps[k];
+  const t = hfFix(hfNorm(raw)), k = Math.min(BT.i, plan.steps.length - 1), st = plan.steps[k], nw = t.split(' ').length;
   HF.heard = raw; HF.ans = ''; hfPaint();
   const isQ = /\b(wie ?viel|wieviel|was|welche?s?|wann|wo|warum|wieso|kommt|muss|soll|brauch|fehlt|steht)\b/.test(t);
   const say = a => { HF.ans = a; hfSay(a, true); };
-  if (/\b(hands ?free|freihändig|mikro|zuhören)\b.*\b(aus|stopp?|beenden?)\b|^(stopp?|halt|ruhe|aus)$/.test(t)) { hfStop(true); return; }
-  if (/\b(was jetzt|wo sind wir|wie bitte|was war das)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
-  const ci = hfCup(plan, t);
+  if (/\b(hands ?free|freihändig|mikro|zuhören)\b.*\b(aus|stopp?|beenden?)\b|^(mikro|hands ?free) aus$/.test(t)) { hfStop(true); return; }
+  if (nw <= 3 && /^(stopp?|halt|ruhe|still|genug|psst+|schon gut)\b/.test(t)) { hfHush(); return; }
+  if (nw <= 5 && /\b(was jetzt|wo sind wir|wie bitte|was war das)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
+  const cis = hfCups(plan, t), ci = cis.length === 1 ? cis[0] : -1;
   if (!isQ) {
-    if (ci >= 0 && /\b(fertig|drin|erledigt|check|abgehakt|haken|ok|okay|passt|gemacht)\b|^becher \S+$/.test(t)) {
-      if (st.t === 'cup' && st.ci === ci) { plan.solo.filter(e => e.per[ci]).forEach(e => { const li = $(`#bt [data-bl="${ci}:${e.key}"]:not(.done)`); if (li) li.click(); }); return; }
-      if (hfClick(`[data-bc="${ci}"]:not(.done)`)) return; }
-    if (/\b(weiter|nächster|nächste|next|vor|fertig|erledigt|passt|alles drin|geschafft|okay weiter)\b/.test(t)) { if (!hfClick('[data-b=next]')) hfClick('[data-b=freeze]'); return; }
-    if (/\b(zurück|vorher|vorherige|vorherigen|back)\b/.test(t)) { hfClick('[data-b=prev]'); return; }
-    if (/\b(einfrieren|truhe|eingefroren)\b/.test(t) && st.t === 'finish') { hfClick('[data-b=freeze]'); return; }
-    if (/\b(nochmal|wiederhol\w*|wie bitte|was jetzt|wo sind wir|ansage)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
+    const ok = /\b(fertig|drin|erledigt|check|abgehakt|haken|ok|okay|passt|gemacht|geschafft|hab|habe|hab ich|habe ich|ist drin|sind drin|ja|erledigt)\b/.test(t);
+    const bare = new RegExp('^(becher\\s*)?((' + HF_NW + '|und|plus|auch|becher)\\s*)+$').test(t);
+    if (cis.length && (ok || bare)) { if (hfCheck(plan, k, cis)) return; if (['ing', 'splash', 'fill', 'cup'].includes(st.t)) { HF.ans = (cis.length > 1 ? 'Becher ' + hfJoin(cis.map(c => String(c + 1))) + ' bekommen' : 'Becher ' + (cis[0] + 1) + ' bekommt') + ' hier nichts.'; hfPaint(); return; } }
+    if (/\b(alle|überall|jeder|jeden)\b/.test(t) && ok) { if (hfCheck(plan, k, plan.cups.map((_, i) => i))) return; }
+    if (nw <= 4 && /\b(weiter|nächster|nächste|next|okay weiter|überspring\w*|skip)\b/.test(t)) { if (!hfClick('[data-b=next]')) hfClick('[data-b=freeze]'); return; }
+    if (nw <= 3 && /\b(fertig|erledigt|alles drin|geschafft)\b/.test(t) && !cis.length) { if (!hfClick('[data-b=next]')) hfClick('[data-b=freeze]'); return; }
+    if (nw <= 4 && /\b(zurück|vorherige[nr]?)\b/.test(t)) { hfClick('[data-b=prev]'); return; }
+    if (nw <= 4 && /\b(einfrieren|eingefroren)\b/.test(t) && st.t === 'finish') { hfClick('[data-b=freeze]'); return; }
+    if (nw <= 4 && /\b(nochmal|wiederhol\w*|ansage)\b/.test(t)) { hfSay(hfStepText(plan, k)); return; }
   }
   if (isQ || /\b(nochmal|gramm|menge)\b/.test(t)) {
     const ing = /\b(wie ?viel|wieviel|menge|gramm|milliliter|teelöffel|nochmal)\b/.test(t) ? hfIng(plan, t) : null;
@@ -2811,7 +2861,7 @@ function hfHandle(raw) {
       if (/\b(alles|insgesamt|komplett|ganze)\b/.test(t)) { say('Becher ' + (ci + 1) + ', ' + r.name + ': ' + hfJoin((r.ings || []).map(l => hfAmt(l.amount, l.max, l.unit) + ' ' + iname(l))) + '.'); return; }
       const todo = hfCupTodo(plan, ci, k); const next = /\b(nächste|nächstes|danach)\b/.test(t);
       say(todo.length ? 'Becher ' + (ci + 1) + ', ' + r.name + (next ? '. Als Nächstes: ' + todo[0] + (todo[1] ? ', danach ' + todo[1] : '') : '. Kommt noch: ' + hfJoin(todo.slice(0, 6)) + (todo.length > 6 ? ' und noch ' + (todo.length - 6) + ' weitere' : '')) + '.' : 'Becher ' + (ci + 1) + ' ist komplett.'); return; }
-    if (isQ) { hfAsk(raw, plan, k); return; }
+    if (isQ && nw >= 3) { hfAsk(raw, plan, k); return; }
   }
   HF.ans = 'nicht verstanden'; hfPaint();
 }
@@ -2953,7 +3003,7 @@ function btRender() {
     html = btShell(title, `Schritt ${k + 1}/${n}`, (k + 1) / n, body,
       `<div class="bt-ing">${label}</div><div class="bt-nav"><button class="btn" data-b="prev">‹</button>${last ? `<button class="btn pri" data-b="freeze">❄ Einfrieren</button>` : `<button class="btn pri" data-b="next">Weiter ›</button>`}</div>`);
   }
-  el.innerHTML = html;
+  const keepV = $('#hfv'); el.innerHTML = html; if (keepV) el.appendChild(keepV);
   /* Querformat-Hinweis */
   let rot = $('#btrot');
   if (BT.phase === 'run' && !btLand() && !BT.portraitOk) {
@@ -2994,7 +3044,11 @@ document.addEventListener('click', e => {
   if (d.b === 'close') { btClose(BT.phase === 'count'); return; }
   if (d.b === 'restart') { if (!freeSlots().length) { btClose(true); toast('Truhe ist voll (6/6)'); return; } BT = {phase:'count'}; btSave(); btRender(); return; }
   if (d.b === 'portrait') { BT.portraitOk = true; btRender(); return; }
-  if (d.b === 'hf') { HF.on ? hfStop(true) : hfStart(); return; }
+  if (d.b === 'hf') { if (HF.on && HF.state === 'talk') { hfHush(); return; } HF.on ? hfStop(true) : hfStart(); return; }
+  if (d.b === 'hush') { hfHush(); return; }
+  if (d.b === 'voice') { hfHush(); hfVoicePick(); return; }
+  if (d.b === 'vclose') { const v = $('#hfv'); if (v) v.remove(); return; }
+  if (d.bv !== undefined) { S.prefs.voice = d.bv; persist(true); hfVoicePick(); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('So klinge ich. Erythrit, Becher zwei: 45 Gramm.'); u.lang = 'de-DE'; const v = hfVoice(); if (v) u.voice = v; speechSynthesis.speak(u); } catch (er) {} return; }
   if (d.bn) { const n = +d.bn; BT = {phase:'assign', cups:Array(n).fill(null), cur:0, i:0, ck:{}}; btSave(); btRender(); return; }
   if (BT.phase === 'assign') {
     if (d.bc !== undefined) { BT.cur = +d.bc; btRender(); return; }
