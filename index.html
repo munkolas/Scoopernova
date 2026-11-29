@@ -526,7 +526,7 @@ body.kb .toast{bottom:calc(var(--kb,0px) + 90px)}
 .bt-bar{display:flex;align-items:center;gap:10px;flex:none}
 .bt-ing{flex:1;min-width:0}
 .bt-ing small{display:block;color:var(--mute);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.bt-ing b{display:block;font:800 clamp(22px,6vh,34px)/1.1 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-ing b{display:block;font:800 clamp(24px,7.5vh,44px)/1.1 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt-ing span{font-size:13px;color:var(--mute);font-weight:600}
 .bt-nav{display:flex;gap:8px;flex:none}
 .bt-nav .btn{min-height:52px;padding:0 20px;font-size:17px}
@@ -555,6 +555,37 @@ body.kb .toast{bottom:calc(var(--kb,0px) + 90px)}
 .bt-rot p{color:var(--mute);margin:0 0 18px;max-width:320px}
 @media(orientation:portrait){.bt-cups{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}.bt-nav .btn{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){.bt,.bt-rot .ph{animation:none}}
+/* v1.10: Einfüll-Reihenfolge im Rezept */
+.ing li.grp{display:flex;align-items:center;gap:8px;padding:9px 14px 5px;background:var(--fill);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);cursor:default}
+.ing li.grp i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;font-size:11px;letter-spacing:0}
+.ing li.grp b{font-weight:800;white-space:nowrap}.ing li.grp span{text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ing li.grp span::before{content:'· '}
+.ing li.fillrow .amt{color:var(--berryd)}
+/* v1.10: Batch – Becher für Becher */
+.bt-ing b.pop{animation:btPop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes btPop{from{transform:scale(.8);opacity:.2}}
+.bt-solo{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.bt-chips{display:flex;gap:6px;flex:none;overflow-x:auto;padding-bottom:2px}
+.bt-chips button{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.bt-chips button .n{width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:800 12px var(--title)}
+.bt-chips button.cur{background:var(--berry);color:#fff}.bt-chips button.cur .n{color:var(--berryd)}
+.bt-chips button.done .n{background:#22C55E;color:#fff}
+.bt-chips button.off{opacity:.4}
+.bt-one{flex:1;min-height:0;display:grid;grid-template-columns:minmax(120px,22%) 1fr;gap:12px;animation:btIn .25s ease-out}
+.bt-hero{background:var(--card);border-radius:20px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;min-height:0}
+.bt-hero .pi{width:100%;max-width:74px}.bt-hero .pi svg{width:100%;height:auto;display:block}
+.bt-hero .no{font:800 13px var(--title);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.bt-hero b{font:800 clamp(17px,4.4vh,24px)/1.15 var(--title);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.bt-big{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;overflow:auto;min-height:0;align-content:start}
+.bt-big li{display:grid;grid-template-columns:30px auto minmax(0,1fr);align-items:center;gap:10px;background:var(--card);box-shadow:var(--sh);border-radius:18px;padding:10px 14px;cursor:pointer;transition:opacity .2s,transform .15s}
+.bt-big li:active{transform:scale(.98)}
+.bt-big li .ck{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--fill2);display:grid;place-items:center;font-size:16px;color:transparent}
+.bt-big li .a{font:800 clamp(24px,7vh,40px)/1 var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bt-big li .a small{font-size:.5em;margin-left:3px}
+.bt-big li .t{font:800 clamp(17px,4.6vh,24px)/1.15 var(--title);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.bt-big li .t em{display:block;font-family:inherit;font-size:13px;line-height:1.3;font-weight:600;font-style:normal;color:var(--mute);margin-top:2px}
+.bt-big li.done{opacity:.4}.bt-big li.done .ck{background:#22C55E;border-color:#22C55E;color:#fff}.bt-big li.done .t{text-decoration:line-through}
+@media(orientation:portrait){.bt-one{grid-template-columns:1fr;grid-template-rows:auto 1fr}.bt-hero{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 14px}.bt-hero .pi{max-width:40px}}
+@media(prefers-reduced-motion:reduce){.bt-one,.bt-ing b.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -1528,7 +1559,7 @@ async function initCaps() {
 
 
 /* ================= PWA-MODUS: SUPABASE (Konto wie FPV Cockpit) ================= */
-const VERSION = '1.9.1';
+const VERSION = '1.10.0';
 const PWA = !!window.SN_PWA;
 const AI = true; /* Scoopy läuft jetzt überall: in Claude über Claude, in der iPhone-App kostenlos über Gemini (Supabase-Funktion scoopy) */
 const CLAUDE_URL = 'https://claude.ai/artifact/8mz7qbXNxS4notwaJyptjo';
@@ -1627,7 +1658,7 @@ function openSettings() {
    <div class="card" style="padding:14px;margin-top:12px"><b>Daten von Hand übertragen</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Notlösung ohne Sync: Code kopieren, auf dem anderen Gerät einfügen. Es wird zusammengeführt – nichts wird überschrieben.</p>
     <div class="row"><button class="btn" data-act="exportcode" style="flex:1">Code kopieren</button><button class="btn" data-act="importshow" style="flex:1">Code einfügen</button></div>
     <div id="impbox" class="hide" style="margin-top:10px"><textarea class="field" id="impcode" rows="4" placeholder="Code hier einfügen"></textarea><button class="btn pri full" data-act="importdo" style="margin-top:8px">Zusammenführen</button></div></div>
-   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
+   <div class="card" style="padding:14px;margin-top:12px"><b>Neu in ${VERSION}</b><ul class="bul" style="margin-top:8px"><li>v1.10: Einfüll-Reihenfolge – erst ein Schluck Flüssigkeit, dann alles andere, zum Schluss bis zur Max-Linie auffüllen (bei Keks-, Lebkuchen- & Beeren-Sorten mit den Stückchen)</li><li>v1.10: Batch-Produktion – Extras jetzt Becher für Becher zum Durchklicken, groß und mit Abhaken; am Ende „Auffüllen“ für alle Becher</li><li>v1.10: Spekulatius Deluxe mit weniger Zucker</li><li>v1.7: Neue Eis-Grafiken – Protein-Pint mit Muskeln & Stirnband, Frucht im 60s-Glas, Deluxe in der Waffel mit Krone & Monogramm-Muster</li><li>v1.7: Grafik entsteht automatisch aus den Zutaten (Farbe, Früchte, Toppings)</li><li>Rezepte als eigener Tab, Start aufgeräumt</li><li>v1.6.1: Sortierung vereinfacht, auf- oder absteigend, Neueste oben</li><li>v1.6: Claude-Version und iPhone-App synchronisieren sich – alles wird zusammengeführt, nichts geht verloren</li><li>v1.5.2: Scoopy hat ein Gesicht</li><li>v1.5.1: Chat mit Grafiken statt Emojis</li><li>v1.5: Gefriertruhe kennt halbe Pints (¾ · ½ · ¼ übrig)</li><li>v1.4.1: heißt jetzt Flavour-Matrix</li><li>v1.4: neue Grafiken, Bewerten mit Kugeln, Bild ändern direkt im Rezept, Matrix öffnet Rezepte</li><li>v1.3: Rezepte aufgeräumt, „Neu“ als eigene Seite, Gemacht → landet automatisch in der Truhe</li><li>iPhone-App über GitHub & Supabase</li><li>v1.2: iPhone-App ohne KI &amp; kostenlos – Scoopy bleibt in der Claude-Version</li></ul></div>`, true);
   SHEET = 'settings';
   const f = $('#lgf'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const fd = new FormData(f); try { await AU.login(fd.get('e'), fd.get('p')); closeSheet(); toast('Angemeldet'); await SYNC.pull(); } catch (err) { $('#lgerr').textContent = err.message; } });
 }
@@ -1957,6 +1988,24 @@ function vTruhe() {
 }
 
 /* ---------- DETAIL ---------- */
+function ingRow(l, k, amtTxt, cls) { const p = pantry()[l.ing]; return `<li data-ck="${k}" class="${cls || ''}"><span class="ck">✓</span><span class="nm">${esc(iname(l))}${l.opt ? '<span class="opt">optional</span>' : ''}${p && p.have === false ? '<span class="miss">fehlt</span>' : ''}${l.note && !l.rest ? `<span class="nt">${esc(l.note)}</span>` : ''}</span><span class="amt">${esc(amtTxt || famt(l))}</span></li>`; }
+function ingList(r) {
+  const fp = fillPlan(r);
+  if (!fp) return (r.ings || []).map((l, i) => ingRow(l, i)).join('');
+  const g = (n, t, sub) => `<li class="grp"><i>${n}</i><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</li>`;
+  let h = '', n = 1;
+  if (fp.splash) h += g(n++, 'Zuerst', 'damit am Boden nichts klebt') + ingRow(fp.splash.l, 's', 'Schluck · ca. ' + fp.splash.amt + ' ' + fp.splash.l.unit);
+  if (fp.body.length) h += g(n++, 'Dann', fp.fill.chunk ? 'alles andere, Flüssiges zuletzt' : 'alles andere') + fp.body.map(x => ingRow(x.l, (x.l.rest ? 'r' : '') + x.i, x.l.rest ? 'Rest · ' + famt(x.l).trim() : '')).join('');
+  h += g(n++, 'Auffüllen', 'bis zur Max-Linie') + fp.fill.items.map(x => ingRow(x.l, 'f' + x.i, 'ca. ' + famt(x.l).trim(), 'fillrow')).join('');
+  if (fp.mix.length) h += g('+', 'Später als Mix-In') + fp.mix.map(x => ingRow(x.l, 'm' + x.i)).join('');
+  return h;
+}
+function prepSteps(r) {
+  const fp = fillPlan(r), st = (r.steps || []).slice(); if (!fp) return st;
+  const fn = fp.fill.items.map(x => iname(x.l)).join(' + ');
+  const lead = (fp.splash ? `Erst einen Schluck ${iname(fp.splash.l)} in den Becher, dann alle übrigen Zutaten` : 'Erst alle Zutaten (Flüssiges zuletzt) in den Becher') + `, zum Schluss mit ${fn} bis zur Max-Linie auffüllen.`;
+  return [lead].concat(st.map(s => s.replace(/^Alles( außer [^,]+?)? in einen Messbecher und mit /i, 'Dann mit ').replace(/^In den Becher bis max\. zur Linie füllen und OHNE Deckel/i, 'OHNE Deckel')));
+}
 function openDetail(id, fromHash) {
   const r = getR(id); if (!r) return; SHEET = id;
   if (!fromHash) history.replaceState(null, '', '#r-' + id);
@@ -1972,8 +2021,8 @@ function openDetail(id, fromHash) {
   <div class="actions"><button class="btn ${r.fav ? 'pri' : ''}" data-fav="${esc(id)}">${r.fav ? 'Favorit ✓' : 'Favorit'}</button><button class="btn" data-act="made" data-id="${esc(id)}">Gemacht ✓</button><button class="btn" data-edit="${esc(id)}">Bearbeiten</button>${AI ? `<button class="btn" data-ask="Ich will „${esc(r.name)}“ (id: ${esc(id)}) anpassen: " data-prefill="1">💬 Mit Scoopy</button>` : ''}</div>
   ${rateBlock(r)}
   <div class="d-sec"><h3>Creami-Programm</h3><div class="flow">${(r.flow || []).map((f, i) => `${i ? '<span class="farr">→</span>' : ''}<span class="fstep ${/abkratzen|EL|Mandel|Flüss/i.test(f) ? 'soft' : ''}">${esc(f)}</span>`).join('')}</div><p class="muted" style="font-size:14px;margin:6px 0 0">Ohne Deckel einfrieren · vor jedem Re-Spin/Mix-In Ränder abkratzen.</p></div>
-  <div class="d-sec"><h3>Zutaten <span class="muted" style="font-size:14px;font-weight:600">· 1 Pint · antippen zum Abhaken</span></h3><ul class="ing">${(r.ings || []).map((l, i) => { const p = P[l.ing]; return `<li data-ck="${i}"><span class="ck">✓</span><span class="nm">${esc(iname(l))}${l.opt ? '<span class="opt">optional</span>' : ''}${p && p.have === false ? '<span class="miss">fehlt</span>' : ''}${l.note ? `<span class="nt">${esc(l.note)}</span>` : ''}</span><span class="amt">${esc(famt(l))}</span></li>`; }).join('')}</ul></div>
-  <div class="d-sec"><h3>Zubereitung</h3><ol class="steps">${(r.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="d-sec"><h3>Zutaten <span class="muted" style="font-size:14px;font-weight:600">· 1 Pint · in dieser Reihenfolge in den Becher</span></h3><ul class="ing">${ingList(r)}</ul></div>
+  <div class="d-sec"><h3>Zubereitung</h3><ol class="steps">${prepSteps(r).map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   ${(r.mix || []).length ? `<div class="d-sec"><h3>Mix-Ins & Finish</h3><ul class="bul">${r.mix.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
   <div class="d-sec"><h3>Learnings & Versionen</h3>${(r.notes || []).length ? `<div class="timeline">${r.notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : '<p class="muted">Noch keine Notizen.</p>'}
    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="field" id="fb" placeholder="Feedback: z. B. „zu wenig süß“"><button class="btn pri" data-act="fb" data-id="${esc(id)}">Merken</button></div></div>
@@ -2274,6 +2323,7 @@ function sysPrompt() {
 - Harte Sachen (Bonbons wie Werther’s, Krokant, Karamellstücke, ganze Nüsse, Eiswürfel, gefrorene Fruchtstücke) kommen NIE ganz in den Becher, NIE in den Stabmixer/Milchaufschäumer und NIE ganz als Mix-In. Entweder im Gefrierbeutel mit Nudelholz/Mörser fein zerstoßen (dann nur als Mix-In) ODER mit etwas Sahne/Milch im Topf zu Sauce schmelzen, abkühlen und in die Basis rühren oder als Swirl nutzen.
 - Mix-Ins (Schoko, Kekse, Nüsse, Zerstoßenes): max. ca. 40 g, klein gehackt, erst NACH dem ersten Lauf in eine Mulde, dann MIX-IN. Nie vor dem Einfrieren in die Basis.
 - Max-Linie ≈ 460 ml: Summe aus Flüssigkeit + Feststoffen prüfen.
+- Nicos Einfüll-Reihenfolge (Zutatenliste & Schritte genau so schreiben): erst ein Schluck der Haupt-Flüssigkeit (größte Milch-/Drink-Menge) in den Becher, dann alle übrigen Zutaten (Pulver, Aromen, Kleinkram, weitere Flüssigkeiten), zum Schluss mit der Haupt-Flüssigkeit bis zur Max-Linie auffüllen – deren Menge ist nur ein Richtwert. Bei Keks-, Lebkuchen-, Spekulatius- oder Beeren-Sorten: erst die ganze Flüssigkeit, dann mit den Stückchen bis zur Linie auffüllen – dabei kommt oft mehr rein als gedacht, also Zucker/Süße eher knapp halten.
 - Freies Wasser (Tee, Saft, Espresso) → Kristalle. Aromen lieber in Milch, Frucht pürieren, JBKM dahin, wo freies Wasser ist. Alkohol max. ca. 60 ml, sonst friert es nicht.
 - Süße Zutaten (Nutella, Schokolade, Bonbons, Honig, Sirup, Kekse, Saft) bringen Süße mit → Süßungsmittel entsprechend senken und das auch in der Zutatenliste tun.
 - Jeder Schritt muss zu den Zutaten passen: keine Zutat in den Schritten, die nicht in der Liste steht – und umgekehrt.
@@ -2560,6 +2610,30 @@ function setupDict() {
   d.onState(({state}) => { MIC.on = state === 'listening'; micPaint(); if (state === 'listening') base = DRAFT ? DRAFT.trim() + ' ' : ''; });
 }
 
+/* ================= EINFÜLL-REIHENFOLGE =================
+   Nicos Standard: 1. Schluck Haupt-Flüssigkeit (damit nichts am Boden klebt) → 2. alle übrigen Zutaten, Kleinkram zuerst, Flüssiges danach
+   → 3. bis zur Max-Linie auffüllen: mit der Haupt-Flüssigkeit – bei Keks-/Lebkuchen-/Spekulatius-/Beeren-Sorten mit den Stückchen. Mengen beim Auffüllen sind nur Richtwerte. */
+const FILL_CHUNK = /spekulatius|lebkuchen|blaubeer|heidelbeer|himbeer|brombeer|erdbeer|beeren|keks|cookie|biskuit|brownie|oreo|lotus|biscoff/i;
+const FILL_NOLIQ = /likör|rum|amaretto|alkohol|espresso|kaffee|sirup|aroma|extrakt|saft|zitrone|limette|tropfen/i;
+const fillIsMilk = l => /milch|sahne|drink|cremefine|kokosmilch/i.test(iname(l));
+function fillPlan(r) {
+  const P = pantry(), all = (r.ings || []).map((l, i) => ({l, i})), base = all.filter(x => !btMix(x.l)), mix = all.filter(x => btMix(x.l));
+  const liq = base.filter(x => x.l.unit === 'ml' && (+x.l.amount || 0) >= 40 && !FILL_NOLIQ.test(iname(x.l))).sort((a, b) => (fillIsMilk(b.l) - fillIsMilk(a.l)) || (+b.l.amount - +a.l.amount))[0]
+    || base.filter(x => /milch|sahne|drink|joghurt|skyr|quark/i.test(iname(x.l)) && (x.l.unit === 'ml' || x.l.unit === 'g') && (+x.l.amount || 0) >= 80).sort((a, b) => grams(b.l, P[b.l.ing]) - grams(a.l, P[a.l.ing]))[0];
+  const chunks = base.filter(x => x !== liq && (x.l.fill || (x.l.fill !== false && x.l.unit === 'g' && FILL_CHUNK.test(iname(x.l)))));
+  if (!liq && !chunks.length) return null;
+  const amt = liq ? (+liq.l.amount || 0) : 0, sp = liq ? (amt >= 150 ? 50 : Math.max(10, Math.round(amt / 3 / 5) * 5)) : 0;
+  const splash = liq ? {l:liq.l, i:liq.i, amt:sp} : null;
+  const rest = liq ? Object.assign(clone(liq.l), {amount:Math.max(0, amt - sp), max:liq.l.max ? Math.max(0, +liq.l.max - sp) : undefined, rest:true}) : null;
+  const others = base.filter(x => x !== liq && !chunks.includes(x));
+  const isWet = x => x.l.unit === 'ml' || fillIsMilk(x.l);
+  const body = others.filter(x => !isWet(x)).concat(others.filter(isWet));
+  let fill;
+  if (chunks.length) { if (rest && rest.amount > 0) body.push({l:rest, i:liq.i}); fill = {chunk:true, items:chunks}; }
+  else fill = {chunk:false, items:[{l:rest, i:liq.i}]};
+  return {splash, body, fill, mix, liq};
+}
+
 /* ================= BATCH-PRODUKTION ================= */
 /* Mehrere Becher gleichzeitig: Becher nebeneinander, Zutat für Zutat durch alle Becher, am Ende in derselben Reihenfolge in die Truhe */
 const LSB = 'scoopernova.batch.v1';
@@ -2572,37 +2646,42 @@ const btMix = l => !!l.mixin || /mix-?in|topping|zum servieren|finish/i.test(l.n
 const btLand = () => matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
 function btPlan() {
   const cups = BT.cups.map(id => getR(id)).filter(Boolean); if (cups.length !== BT.cups.length) return null;
-  const P = pantry(), map = new Map();
-  cups.forEach((r, ci) => { const base = (r.ings || []).filter(l => !btMix(l)); base.forEach((l, li) => {
-    const key = l.ing && P[l.ing] ? l.ing : 'n:' + iname(l).toLowerCase();
+  const P = pantry(), map = new Map(), FP = cups.map(r => fillPlan(r));
+  const kOf = l => l.ing && P[l.ing] ? l.ing : 'n:' + iname(l).toLowerCase();
+  cups.forEach((r, ci) => { const fp = FP[ci]; const base = fp ? fp.body.map(x => x.l) : (r.ings || []).filter(l => !btMix(l)); base.forEach((l, li) => {
+    const key = kOf(l);
     let e = map.get(key); if (!e) { e = {key, name:iname(l), per:Array(cups.length).fill(null), pos:[]}; map.set(key, e); }
     const g = grams(l, P[l.ing]);
     if (e.per[ci]) { const p = e.per[ci]; if (p.unit === l.unit) { p.amount += +l.amount || 0; if (l.max) p.max = (p.max || p.amount) + (+l.max - (+l.amount || 0)); } else p.extra = (p.extra ? p.extra + ' + ' : '') + famt(l); p.g += g; }
-    else e.per[ci] = {amount:+l.amount || 0, max:l.max, unit:l.unit, note:l.note || '', opt:!!l.opt, g};
+    else e.per[ci] = {amount:+l.amount || 0, max:l.max, unit:l.unit, note:l.rest ? 'Rest – nach dem Schluck' : (l.note || ''), opt:!!l.opt, g, rest:!!l.rest};
     e.pos.push(base.length > 1 ? li / (base.length - 1) : 0); }); });
   const all = [...map.values()].map(e => Object.assign(e, {n:e.per.filter(Boolean).length, avg:e.pos.reduce((a, b) => a + b, 0) / e.pos.length}));
   const one = cups.length === 1;
-  const shared = all.filter(e => one || e.n >= 2).sort((a, b) => b.n - a.n || a.avg - b.avg);
+  /* erst alles, was in mehrere Becher kommt – in Einfüll-Reihenfolge (Kleinkram vor Flüssigem) */
+  const shared = all.filter(e => one || e.n >= 2).sort((a, b) => a.avg - b.avg || b.n - a.n);
   const solo = one ? [] : all.filter(e => e.n < 2).sort((a, b) => a.avg - b.avg);
-  const total = cups.map((r, ci) => all.reduce((s, e) => s + (e.per[ci] ? e.per[ci].g : 0), 0) || 1);
+  const total = cups.map((r, ci) => (r.ings || []).filter(l => !btMix(l)).reduce((s, l) => s + grams(l, P[l.ing]), 0) || 1);
   const prep = cups.map(r => (r.steps || []).filter(s => BT_PREP.test(s) && !/einfrier|Deckel|RE-SPIN|MIX-IN|abschmeck/i.test(s))
     .concat((r.ings || []).filter(l => l.note && BT_PREP.test(l.note) && !btMix(l)).map(l => iname(l) + ' (' + famt(l).trim() + '): ' + l.note)));
   const mix = cups.map(r => (r.mix && r.mix.length) ? r.mix.slice() : (r.ings || []).filter(btMix).map(l => famt(l).trim() + ' ' + iname(l)));
-  /* Schluck Flüssigkeit zuerst, damit nichts am Boden klebt: pro Becher die Haupt-Flüssigkeit */
-  const splash = cups.map(r => { const base = (r.ings || []).filter(l => !btMix(l)); const P2 = pantry();
-    const liq = base.filter(l => l.unit === 'ml' && (+l.amount || 0) >= 20 && !/likör|rum|amaretto|alkohol|espresso|kaffee|sirup|aroma|extrakt/i.test(iname(l))).sort((a, b) => (/milch|sahne|drink|cremefine/i.test(iname(b)) - /milch|sahne|drink|cremefine/i.test(iname(a))) || (+b.amount - +a.amount))[0]
-      || base.filter(l => /milch|sahne|saft|joghurt|skyr|quark|frischkäse|püree|mus|wasser|drink/i.test(iname(l))).sort((a, b) => grams(b, P2[b.ing]) - grams(a, P2[a.ing]))[0];
-    return liq ? {name:iname(liq), key:liq.ing && P2[liq.ing] ? liq.ing : 'n:' + iname(liq).toLowerCase()} : null; });
+  const splash = FP.map(fp => fp && fp.splash ? {name:iname(fp.splash.l), key:kOf(fp.splash.l), amt:fp.splash.amt, unit:fp.splash.l.unit, g:fp.splash.amt} : null);
+  const fill = FP.map(fp => fp ? {chunk:fp.fill.chunk, items:fp.fill.items.map(x => ({name:iname(x.l), txt:famt(x.l).trim(), g:grams(x.l, P[x.l.ing])}))} : null);
   const steps = [];
   if (prep.some(x => x.length)) steps.push({t:'prep'});
   if (splash.some(Boolean)) steps.push({t:'splash'});
   shared.forEach(e => steps.push({t:'ing', e}));
-  if (solo.length) steps.push({t:'solo'});
+  cups.forEach((r, ci) => { if (solo.some(e => e.per[ci])) steps.push({t:'cup', ci}); });
+  if (fill.some(Boolean)) steps.push({t:'fill'});
   steps.push({t:'finish'});
-  return {cups, shared, solo, total, prep, mix, steps, splash};
+  return {cups, shared, solo, total, prep, mix, steps, splash, fill};
 }
 const btAmt = p => p ? `${fnum(p.amount)}${p.max ? '–' + fnum(p.max) : ''}<small>${p.unit === 'Stk' ? 'Stk' : esc(p.unit)}</small>${p.extra ? `<small> + ${esc(p.extra)}</small>` : ''}` : '–';
-function btFill(plan, ci, upto) { let g = 0; for (let k = 0; k < upto; k++) { const s = plan.steps[k]; if (s.t === 'ing' && s.e.per[ci]) g += s.e.per[ci].g; if (s.t === 'solo' || s.t === 'finish') return 1; } return Math.min(1, g / plan.total[ci]); }
+function btFill(plan, ci, upto) { let g = 0; for (let k = 0; k < upto; k++) { const s = plan.steps[k];
+  if (s.t === 'splash' && plan.splash[ci]) g += plan.splash[ci].g;
+  else if (s.t === 'ing' && s.e.per[ci]) g += s.e.per[ci].g;
+  else if (s.t === 'cup' && s.ci === ci) g += plan.solo.reduce((a, e) => a + (e.per[ci] ? e.per[ci].g : 0), 0);
+  else if (s.t === 'fill' || s.t === 'finish') return 1; }
+  return Math.min(.97, g / plan.total[ci]); }
 function btCup(r, i, inner, cls) { return `<button class="cup ${cls || ''}" data-bc="${i}"><span class="no">${i + 1}</span><span class="ck">✓</span><span class="pi">${SN.pintIcon(r ? (r.a.c || [])[0] : '', r ? .08 : 0, false)}</span><span class="nm">${r ? esc(r.name) : 'Becher ' + (i + 1)}</span>${inner || ''}</button>`; }
 function btPickHtml() {
   const cur = BT.cur, prev = cur > 0 ? getR(BT.cups[cur - 1]) : null, q = (BT.q || '').toLowerCase().trim();
@@ -2624,7 +2703,7 @@ function btRender() {
   let html = '';
   if (BT.phase === 'count') {
     const sug = Math.max(1, Math.min(6, free));
-    html = btShell('Batch-Produktion', `Truhe: ${free} frei`, null, `<div class="bt-center"><div><h3>Wie viele Becher machst du?</h3><p>Stell sie nebeneinander – ich führe dich Zutat für Zutat durch alle gleichzeitig.</p></div>
+    html = btShell('Batch-Produktion', `Truhe: ${free} frei`, null, `<div class="bt-center"><div><h3>Wie viele Becher machst du?</h3><p>Stell sie nebeneinander: erst ein Schluck Flüssigkeit, dann Zutat für Zutat alles, was in mehrere Becher kommt, danach Becher für Becher die Extras – und zum Schluss überall bis zur Linie auffüllen.</p></div>
       <div class="bt-nums">${[1,2,3,4,5,6].map(n => `<button data-bn="${n}" class="${n === sug ? 'sug' : ''}" ${n > free ? 'disabled' : ''} aria-label="${n} Becher">${n}</button>`).join('')}</div>
       ${free < 6 ? `<p style="font-size:13px">Mehr als ${free} geht nicht – die Truhe hat nur ${free} freie Plätze.</p>` : ''}</div>`);
   } else if (BT.phase === 'assign') {
@@ -2641,7 +2720,7 @@ function btRender() {
     const ckey = 's' + k + (st.e ? ':' + st.e.key : ''); BT.ck = BT.ck || {}; const ck = BT.ck[ckey] || {};
     const nIng = plan.shared.length, ingNo = plan.steps.slice(0, k + 1).filter(s => s.t === 'ing').length;
     let body = '', label = '', title = 'Batch-Produktion';
-    const cupsWith = fn => `<div class="bt-cups ${st.t === 'ing' || st.t === 'splash' ? '' : 'grow'}">${plan.cups.map((r, ci) => fn(r, ci)).join('')}</div>`;
+    const cupsWith = fn => `<div class="bt-cups ${st.t === 'ing' || st.t === 'splash' || st.t === 'fill' ? '' : 'grow'}">${plan.cups.map((r, ci) => fn(r, ci)).join('')}</div>`;
     const pint = (r, ci, f) => `<span class="pi">${SN.pintIcon((r.a.c || [])[0], .82 * f, false)}</span>`;
     if (st.t === 'prep') {
       title = 'Erst vorbereiten';
@@ -2649,23 +2728,34 @@ function btRender() {
       label = `<small>Vorbereitung</small><b>Was vorher passieren muss</b><span>Antippen zum Abhaken</span>`;
     } else if (st.t === 'splash') {
       title = 'Zuerst';
-      body = cupsWith((r, ci) => { const p = plan.splash[ci]; return `<button class="cup ${p ? '' : 'off'} ${p && ck[ci] ? 'done' : ''}" ${p ? `data-bc="${ci}"` : ''}><span class="no">${ci + 1}</span><span class="ck">✓</span>${pint(r, ci, p && ck[ci] ? .06 : 0)}<span class="nm">${esc(r.name)}</span><span class="liq">${p ? esc(p.name) : '–'}</span></button>`; });
-      label = `<small>In jeden Becher</small><b>Ein Schluck Flüssigkeit</b><span>damit am Boden nichts kleben bleibt – zählt zur Menge im Rezept</span>`;
+      body = cupsWith((r, ci) => { const p = plan.splash[ci]; return `<button class="cup ${p ? '' : 'off'} ${p && ck[ci] ? 'done' : ''}" ${p ? `data-bc="${ci}"` : ''}><span class="no">${ci + 1}</span><span class="ck">✓</span>${pint(r, ci, p && ck[ci] ? .06 : 0)}<span class="nm">${esc(r.name)}</span><span class="liq">${p ? esc(p.name) : '–'}</span>${p ? `<span class="nt">Schluck · ca. ${p.amt} ${esc(p.unit)}</span>` : ''}</button>`; });
+      label = `<small>Zuerst · in jeden Becher</small><b>Ein Schluck Flüssigkeit</b><span>damit am Boden nichts kleben bleibt – der Rest kommt am Ende zum Auffüllen</span>`;
     } else if (st.t === 'ing') {
       const e = st.e, sum = e.per.filter(Boolean), sameUnit = sum.every(p => p.unit === sum[0].unit && !p.extra && !p.max);
       title = 'Zutat ' + ingNo + ' von ' + nIng;
-      body = cupsWith((r, ci) => { const p = e.per[ci]; return `<button class="cup ${p ? '' : 'off'} ${p && ck[ci] ? 'done' : ''}" ${p ? `data-bc="${ci}"` : ''}><span class="no">${ci + 1}</span><span class="ck">✓</span>${pint(r, ci, btFill(plan, ci, k + (p && ck[ci] ? 1 : 0)))}<span class="nm">${esc(r.name)}</span><span class="amt">${btAmt(p)}</span>${p && p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}${p && plan.splash[ci] && plan.splash[ci].key === e.key ? '<span class="nt">abzgl. Schluck von vorhin</span>' : ''}</button>`; });
+      body = cupsWith((r, ci) => { const p = e.per[ci]; return `<button class="cup ${p ? '' : 'off'} ${p && ck[ci] ? 'done' : ''}" ${p ? `data-bc="${ci}"` : ''}><span class="no">${ci + 1}</span><span class="ck">✓</span>${pint(r, ci, btFill(plan, ci, k + (p && ck[ci] ? 1 : 0)))}<span class="nm">${esc(r.name)}</span><span class="amt">${btAmt(p)}</span>${p && p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}</button>`; });
       label = `<small>${e.n === plan.cups.length ? 'In alle Becher' : 'In ' + e.n + ' von ' + plan.cups.length + ' Bechern'}</small><b>${esc(e.name)}</b>${sameUnit && sum.length > 1 ? `<span>zusammen ${fnum(Math.round(sum.reduce((a, p) => a + p.amount, 0) * 100) / 100)} ${esc(sum[0].unit)}</span>` : ''}`;
-    } else if (st.t === 'solo') {
-      title = 'Die Extras';
-      body = cupsWith((r, ci) => { const mine = plan.solo.filter(e => e.per[ci]); return `<div class="cup ${mine.length ? '' : 'off'}"><span class="no">${ci + 1}</span>${pint(r, ci, btFill(plan, ci, k))}<span class="nm">${esc(r.name)}</span>${mine.length ? `<ul>${mine.map(e => `<li data-bl="${ci}:${esc(e.key)}" class="${ck[ci + ':' + e.key] ? 'done' : ''}"><b>${btAmt(e.per[ci]).replace(/<\/?small>/g, ' ')}</b><span>${esc(e.name)}${e.per[ci].note ? ' · ' + esc(e.per[ci].note) : ''}</span></li>`).join('')}</ul>` : '<p class="muted">keine Extras</p>'}</div>`; });
-      label = `<small>Nur in einzelnen Bechern</small><b>Becher für Becher</b><span>Antippen zum Abhaken</span>`;
+    } else if (st.t === 'cup') {
+      const ci = st.ci, r = plan.cups[ci], mine = plan.solo.filter(e => e.per[ci]);
+      const cupSteps = plan.steps.map((s2, j) => s2.t === 'cup' ? j : -1).filter(j => j >= 0), pos = cupSteps.indexOf(k);
+      const doneCup = j => { const s2 = plan.steps[j], c2 = BT.ck['s' + j] || {}; return plan.solo.filter(e => e.per[s2.ci]).every(e => c2[s2.ci + ':' + e.key]); };
+      title = 'Becher für Becher';
+      body = `<div class="bt-solo"><div class="bt-chips">${plan.cups.map((r2, c2) => { const j = plan.steps.findIndex(s2 => s2.t === 'cup' && s2.ci === c2); return j < 0 ? `<button class="off" disabled><span class="n">${c2 + 1}</span>${esc(r2.name)}</button>` : `<button data-bj="${j}" class="${j === k ? 'cur' : ''} ${doneCup(j) ? 'done' : ''}"><span class="n">${doneCup(j) ? '✓' : c2 + 1}</span>${esc(r2.name)}</button>`; }).join('')}</div>
+        <div class="bt-one" ${BT._pk !== k ? '' : 'style="animation:none"'}><div class="bt-hero">${pint(r, ci, btFill(plan, ci, k + (mine.every(e => ck[ci + ':' + e.key]) ? 1 : 0)))}<span class="no">Becher ${ci + 1}</span><b>${esc(r.name)}</b></div>
+        <ul class="bt-big">${mine.map(e => { const p = e.per[ci]; return `<li data-bl="${ci}:${esc(e.key)}" class="${ck[ci + ':' + e.key] ? 'done' : ''}"><span class="ck">✓</span><span class="a">${btAmt(p)}</span><span class="t">${esc(e.name)}${p.note ? `<em>${esc(p.note)}</em>` : ''}</span></li>`; }).join('')}</ul></div></div>`;
+      label = `<small>Nur in Becher ${ci + 1} · ${pos + 1} von ${cupSteps.length}</small><b>${esc(r.name)}</b><span>${mine.length} ${mine.length === 1 ? 'Zutat' : 'Zutaten'} · antippen zum Abhaken</span>`;
+    } else if (st.t === 'fill') {
+      title = 'Auffüllen';
+      body = cupsWith((r, ci) => { const f = plan.fill[ci]; return `<button class="cup ${f ? '' : 'off'} ${f && ck[ci] ? 'done' : ''}" ${f ? `data-bc="${ci}"` : ''}><span class="no">${ci + 1}</span><span class="ck">✓</span>${pint(r, ci, f && ck[ci] ? 1 : btFill(plan, ci, k))}<span class="nm">${esc(r.name)}</span><span class="liq">${f ? esc(f.items.map(x => x.name).join(' + ')) : '–'}</span>${f ? `<span class="nt">${f.chunk ? 'Stückchen · ' : 'Rest · '}ca. ${esc(f.items.map(x => x.txt).join(' + '))}</span>` : ''}</button>`; });
+      label = `<small>Zum Schluss · jeden Becher</small><b>Bis zur Max-Linie auffüllen</b><span>Mengen sind nur Richtwerte – einfach bis zur Linie</span>`;
     } else {
       title = 'Mixen & ab in die Truhe';
       body = cupsWith((r, ci) => `<div class="cup"><span class="no">${ci + 1}</span>${pint(r, ci, 1)}<span class="nm">${esc(r.name)}</span>${plan.mix[ci].length ? `<p><b>Später als Mix-In:</b> ${plan.mix[ci].map(esc).join(', ')}</p>` : '<p class="muted">kein Mix-In</p>'}<p class="muted">Programm: ${esc((r.flow || [])[0] || '')}</p></div>`);
-      label = `<small>Jeden Becher</small><b>≥30 Sek mixen · abschmecken</b><span>bis max. zur Linie · OHNE Deckel · 24 h</span>`;
+      label = `<small>Jeden Becher</small><b>≥30 Sek mixen · abschmecken</b><span>OHNE Deckel · 24 h einfrieren</span>`;
     }
     const last = st.t === 'finish';
+    if (BT._pk !== k) label = label.replace('<b>', '<b class="pop">');
+    BT._pk = k;
     html = btShell(title, `Schritt ${k + 1}/${n}`, (k + 1) / n, body,
       `<div class="bt-ing">${label}</div><div class="bt-nav"><button class="btn" data-b="prev">‹</button>${last ? `<button class="btn pri" data-b="freeze">❄ Einfrieren</button>` : `<button class="btn pri" data-b="next">Weiter ›</button>`}</div>`);
   }
@@ -2719,9 +2809,11 @@ document.addEventListener('click', e => {
   if (BT.phase === 'run') {
     const plan = btPlan(); if (!plan) return; const k = Math.min(BT.i, plan.steps.length - 1), st = plan.steps[k];
     const ckey = 's' + k + (st.e ? ':' + st.e.key : ''); BT.ck[ckey] = BT.ck[ckey] || {};
-    if (d.bc !== undefined && (st.t === 'ing' || st.t === 'splash')) { const ci = +d.bc; BT.ck[ckey][ci] = !BT.ck[ckey][ci]; btSave(); btRender();
-      const need = (st.t === 'splash' ? plan.splash : st.e.per).map((p, i) => p ? i : -1).filter(i => i >= 0); if (need.every(i => BT.ck[ckey][i])) setTimeout(() => { if (BT && BT.i === k) { BT.i++; btSave(); btRender(); } }, 450); return; }
-    if (d.bl) { BT.ck[ckey][d.bl] = !BT.ck[ckey][d.bl]; btSave(); btRender(); return; }
+    if (d.bc !== undefined && (st.t === 'ing' || st.t === 'splash' || st.t === 'fill')) { const ci = +d.bc; BT.ck[ckey][ci] = !BT.ck[ckey][ci]; btSave(); btRender();
+      const need = (st.t === 'splash' ? plan.splash : st.t === 'fill' ? plan.fill : st.e.per).map((p, i) => p ? i : -1).filter(i => i >= 0); if (need.every(i => BT.ck[ckey][i])) setTimeout(() => { if (BT && BT.i === k) { BT.i++; btSave(); btRender(); } }, 450); return; }
+    if (d.bj !== undefined) { BT.i = +d.bj; btSave(); btRender(); return; }
+    if (d.bl) { BT.ck[ckey][d.bl] = !BT.ck[ckey][d.bl]; btSave(); btRender(); try { navigator.vibrate && navigator.vibrate(8); } catch (er) {}
+      if (st.t === 'cup' && plan.solo.filter(e => e.per[st.ci]).every(e => BT.ck[ckey][st.ci + ':' + e.key])) setTimeout(() => { if (BT && BT.i === k) { BT.i++; btSave(); btRender(); } }, 500); return; }
     if (d.b === 'next') { BT.i = Math.min(plan.steps.length - 1, k + 1); btSave(); btRender(); return; }
     if (d.b === 'prev') { if (k === 0) { BT.phase = 'assign'; BT.cur = 0; } else BT.i = k - 1; btSave(); btRender(); return; }
     if (d.b === 'freeze') { btFreeze(); return; }
@@ -2838,6 +2930,18 @@ if (window.visualViewport) { const vvh = () => { kbMeasure(); if (document.activ
 
 $('#subttl').textContent = 'created by munkolas · v' + VERSION;
 if (PWA && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+/* v1.10: Spekulatius Deluxe – mit Spekulatius bis zur Linie auffüllen, deshalb weniger Zucker (einmalig) */
+(function fixSpekulatius() { try {
+  const id = 'spekulatius-deluxe', r0 = getR(id); if (!r0 || r0.fix110) return; const r = clone(r0);
+  const ings = r.ings || []; const isSp = l => /spekulatius/i.test(iname(l)), isMix = l => btMix(l);
+  const z = ings.find(l => l.ing === 'zucker'); if (z && +z.amount >= 30) { z.amount = 25; z.note = 'weniger – der Spekulatius bringt viel Süße mit'; }
+  const sp = ings.find(l => isSp(l) && !isMix(l)); if (sp) { sp.amount = 30; sp.max = 60; sp.fill = true; sp.note = 'zum Schluss bis zur Max-Linie auffüllen, nicht abwiegen'; }
+  const ord = ['vollmilch', 'sahne'], first = ings.filter(l => !ord.includes(l.ing) && !(isSp(l))), liq = ord.map(k => ings.find(l => l.ing === k)).filter(Boolean);
+  r.ings = first.concat(liq, ings.filter(l => isSp(l) && !isMix(l)), ings.filter(l => isSp(l) && isMix(l)));
+  r.steps = ['Mit dem Stabmixer/Milchaufschäumer ≥30 Sek mixen, bis JBKM und Zucker gelöst sind – der Spekulatius darf dabei zerbröseln.', 'Abschmecken: nur leicht süß – der Spekulatius bringt viel Zucker mit.', 'OHNE Deckel 24 h einfrieren.'].concat((r.steps || []).filter(s => /GELATO|ICE CREAM|RE-SPIN|MIX-IN/.test(s)));
+  r.notes = (r.notes || []).concat(['29.11.: Mit Spekulatius bis zum Rand aufgefüllt (viel mehr als 30 g) – sehr lecker, aber fast zu süß → Zucker 40 → 25 g, Spekulatius jetzt zum Auffüllen.']);
+  r.fix110 = 1; saveR(r, true);
+} catch (e) {} })();
 route(); if (!$('#main').innerHTML) render();
 initCaps();
 }
